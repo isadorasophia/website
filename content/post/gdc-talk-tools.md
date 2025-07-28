@@ -32,6 +32,6 @@ The talk can roughly be summarized in the following nine tips:
 8. Prototype, implement, refactor
 9. Trust yourself!
 
-The content was largely inspired by my previous [two](http://localhost:1313/post/tips-future-proof-engine/) [other](http://localhost:1313/post/oop-overrated/) talks. 
+The content was largely inspired by my previous [two](/post/tips-future-proof-engine/) [other](/post/oop-overrated/) talks.
 
 I had the help of an awesome mentor, Chris Butcher, to put this content together, so I'd say this format is much more polished and in-depth than the previous ones. I ended up learning a lot in the process and I'm super grateful for this experience!

@@ -1,4 +1,6 @@
-baseURL = "/"
+baseURL = "https://isadorasophia.github.io"
+relativeURLS = true
+canonifyurls = true
 title = "isadora"
 theme = "risotto"
 copyright = "🍌 2025"

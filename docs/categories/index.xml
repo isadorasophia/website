@@ -2,7 +2,7 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 	<channel>
 		<title>Categories on isadora</title>
-		<link>/categories/</link>
+		<link>https://isadorasophia.github.io/categories/</link>
 		<description>Recent content in Categories on isadora</description>
 		<generator>Hugo</generator>
 		<language>en</language>
@@ -12,6 +12,6 @@
 			<copyright>🍌 2025</copyright>
 		
 		
-			<atom:link href="/categories/index.xml" rel="self" type="application/rss+xml" />
+			<atom:link href="https://isadorasophia.github.io/categories/index.xml" rel="self" type="application/rss+xml" />
 	</channel>
 </rss>

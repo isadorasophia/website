@@ -2,7 +2,7 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 	<channel>
 		<title>arts on isadora</title>
-		<link>http://localhost:1313/website/arts/</link>
+		<link>http://localhost:1313/arts/</link>
 		<description>Recent content in arts on isadora</description>
 		<generator>Hugo</generator>
 		<language>en</language>
@@ -14,61 +14,61 @@
 		
 			<lastBuildDate>Mon, 24 Apr 2023 00:00:00 +0000</lastBuildDate>
 		
-			<atom:link href="http://localhost:1313/website/arts/index.xml" rel="self" type="application/rss+xml" />
+			<atom:link href="http://localhost:1313/arts/index.xml" rel="self" type="application/rss+xml" />
 			<item>
 				<title>2023</title>
-				<link>http://localhost:1313/website/arts/2023/</link>
+				<link>http://localhost:1313/arts/2023/</link>
 				<pubDate>Mon, 24 Apr 2023 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/website/arts/2023/</guid>
+				<guid>http://localhost:1313/arts/2023/</guid>
 				<description>&lt;p&gt;&lt;img src=&#34;../images/card_front.png&#34; alt=&#34;card front&#34;&gt;&#xA;&lt;img src=&#34;../images/card_back.png&#34; alt=&#34;card back&#34;&gt;&#xA;&lt;em&gt;Cover (front and back) for my contact card.&lt;/em&gt;&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>2022</title>
-				<link>http://localhost:1313/website/arts/2022/</link>
+				<link>http://localhost:1313/arts/2022/</link>
 				<pubDate>Fri, 18 Nov 2022 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/website/arts/2022/</guid>
+				<guid>http://localhost:1313/arts/2022/</guid>
 				<description>&lt;p&gt;&lt;img src=&#34;../images/election-brazil.png&#34; alt=&#34;election&#34;&gt;&#xA;&lt;img src=&#34;../images/senior.png&#34; alt=&#34;senior&#34;&gt;&#xA;&lt;img src=&#34;../images/cockatoo-girl.png&#34; alt=&#34;birb&#34;&gt;&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>i can still drive</title>
-				<link>http://localhost:1313/website/arts/i-can-still-drive/</link>
+				<link>http://localhost:1313/arts/i-can-still-drive/</link>
 				<pubDate>Fri, 18 Nov 2022 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/website/arts/i-can-still-drive/</guid>
+				<guid>http://localhost:1313/arts/i-can-still-drive/</guid>
 				<description>&lt;p&gt;&lt;em&gt;A lovely comic that I worked on after I broke my arm driving my scooter. I am very proud that I got to finish this one!&lt;/em&gt;&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;../images/drive/i-can_001.png&#34; alt=&#34;&#34;&gt;&#xA;&lt;img src=&#34;../images/drive/i-can_002.png&#34; alt=&#34;&#34;&gt;&#xA;&lt;img src=&#34;../images/drive/i-can_003.png&#34; alt=&#34;&#34;&gt;&#xA;&lt;img src=&#34;../images/drive/i-can_004.png&#34; alt=&#34;&#34;&gt;&#xA;&lt;img src=&#34;../images/drive/i-can_005.png&#34; alt=&#34;&#34;&gt;&#xA;&lt;img src=&#34;../images/drive/i-can_006.png&#34; alt=&#34;&#34;&gt;&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>2021</title>
-				<link>http://localhost:1313/website/arts/2021/</link>
+				<link>http://localhost:1313/arts/2021/</link>
 				<pubDate>Thu, 18 Nov 2021 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/website/arts/2021/</guid>
+				<guid>http://localhost:1313/arts/2021/</guid>
 				<description>&lt;p&gt;&lt;img src=&#34;../images/lullaby.png&#34; alt=&#34;lullaby&#34;&gt;&#xA;&lt;em&gt;Video cassette cover.&lt;/em&gt;&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;../images/bird-tree.png&#34; alt=&#34;bird&#34;&gt;&#xA;&lt;img src=&#34;../images/cooking.png&#34; alt=&#34;cooking&#34;&gt;&#xA;&lt;img src=&#34;../images/geoffrey.png&#34; alt=&#34;geoffrey&#34;&gt;&#xA;&lt;img src=&#34;../images/nova.png&#34; alt=&#34;nova&#34;&gt;&#xA;&lt;em&gt;Series of drawings based on &lt;a href=&#34;https://anchor.fm/inspirational-quarterly&#34;&gt;The Inspirational Quaterly&lt;/a&gt; podcast.&lt;/em&gt;&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>twitch channel: ndprafaze</title>
-				<link>http://localhost:1313/website/arts/stream/</link>
+				<link>http://localhost:1313/arts/stream/</link>
 				<pubDate>Mon, 18 Jan 2021 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/website/arts/stream/</guid>
+				<guid>http://localhost:1313/arts/stream/</guid>
 				<description>&lt;p&gt;&lt;em&gt;I did the art for a twitch channel I had with my friends for over an year, called &lt;a href=&#34;https://www.twitch.tv/ndprafaze&#34;&gt;ndprafaze&lt;/a&gt;.&lt;/em&gt;&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;../images/ndprafaze/logo-members.png&#34; alt=&#34;&#34;&gt;&#xA;&lt;img src=&#34;../images/ndprafaze/pedrao.png&#34; alt=&#34;&#34;&gt;&#xA;&lt;img src=&#34;../images/ndprafaze/isa_zap.png&#34; alt=&#34;&#34;&gt;&#xA;&lt;img src=&#34;../images/ndprafaze/logo.png&#34; alt=&#34;&#34;&gt;&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>still alive (unfinished)</title>
-				<link>http://localhost:1313/website/arts/still-alive/</link>
+				<link>http://localhost:1313/arts/still-alive/</link>
 				<pubDate>Wed, 18 Nov 2020 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/website/arts/still-alive/</guid>
+				<guid>http://localhost:1313/arts/still-alive/</guid>
 				<description>&lt;p&gt;&lt;em&gt;I really want to get back to this some day! This is a project that I started based on the lovely song by Jonathan Coulton, &amp;ldquo;Still Alive&amp;rdquo;. You may notice that I started with sketches and ended up with polished pages, mostly as I got better in polishing my drawings.&lt;/em&gt;&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;../images/still_alive_001.png&#34; alt=&#34;&#34;&gt;&#xA;&lt;img src=&#34;../images/still_alive_002.png&#34; alt=&#34;&#34;&gt;&#xA;&lt;img src=&#34;../images/still_alive_003.png&#34; alt=&#34;&#34;&gt;&#xA;&lt;img src=&#34;../images/still_alive_004.png&#34; alt=&#34;&#34;&gt;&#xA;&lt;img src=&#34;../images/still_alive_005.png&#34; alt=&#34;&#34;&gt;&#xA;&lt;img src=&#34;../images/still_alive_006.png&#34; alt=&#34;&#34;&gt;&#xA;&lt;img src=&#34;../images/still_alive_007.png&#34; alt=&#34;&#34;&gt;&#xA;&lt;img src=&#34;../images/still_alive_008.png&#34; alt=&#34;&#34;&gt;&#xA;&lt;img src=&#34;../images/still_alive_009.png&#34; alt=&#34;&#34;&gt;&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>2020</title>
-				<link>http://localhost:1313/website/arts/2020/</link>
+				<link>http://localhost:1313/arts/2020/</link>
 				<pubDate>Sat, 18 Jan 2020 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/website/arts/2020/</guid>
+				<guid>http://localhost:1313/arts/2020/</guid>
 				<description>&lt;p&gt;&lt;img src=&#34;../images/killua-gon.png&#34; alt=&#34;hxh&#34;&gt;&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>how to code interview (unfinished)</title>
-				<link>http://localhost:1313/website/arts/interview-zine/</link>
+				<link>http://localhost:1313/arts/interview-zine/</link>
 				<pubDate>Sat, 18 Jan 2020 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/website/arts/interview-zine/</guid>
+				<guid>http://localhost:1313/arts/interview-zine/</guid>
 				<description>&lt;p&gt;&lt;em&gt;As I have been previously involved with university recruiting, I did this to help students interviewing with big techs. I only needed to finish the behavioral session and polish the remaining sketches! Someday, I will get back to this&amp;hellip;&lt;/em&gt;&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;../images/code-interview/capa-light.png&#34; alt=&#34;&#34;&gt;&#xA;&lt;img src=&#34;../images/code-interview/page1.png&#34; alt=&#34;&#34;&gt;&#xA;&lt;img src=&#34;../images/code-interview/page2.png&#34; alt=&#34;&#34;&gt;&#xA;&lt;img src=&#34;../images/code-interview/page3.png&#34; alt=&#34;&#34;&gt;&#xA;&lt;img src=&#34;../images/code-interview/page4.png&#34; alt=&#34;&#34;&gt;&#xA;&lt;img src=&#34;../images/code-interview/page5.png&#34; alt=&#34;&#34;&gt;&#xA;&lt;img src=&#34;../images/code-interview/page6.png&#34; alt=&#34;&#34;&gt;&#xA;&lt;img src=&#34;../images/code-interview/page7.png&#34; alt=&#34;&#34;&gt;&#xA;&lt;img src=&#34;../images/code-interview/page8.png&#34; alt=&#34;&#34;&gt;&#xA;&lt;img src=&#34;../images/code-interview/page9.png&#34; alt=&#34;&#34;&gt;&#xA;&lt;img src=&#34;../images/code-interview/page10.png&#34; alt=&#34;&#34;&gt;&#xA;&lt;img src=&#34;../images/code-interview/page11.png&#34; alt=&#34;&#34;&gt;&#xA;&lt;img src=&#34;../images/code-interview/page12.png&#34; alt=&#34;&#34;&gt;&#xA;&lt;img src=&#34;../images/code-interview/page13.png&#34; alt=&#34;&#34;&gt;&#xA;&lt;img src=&#34;../images/code-interview/page14.png&#34; alt=&#34;&#34;&gt;&lt;/p&gt;</description>
 			</item>
 	</channel>

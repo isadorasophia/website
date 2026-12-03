@@ -2,142 +2,142 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>http://localhost:1313/website/</loc>
+    <loc>http://localhost:1313/</loc>
     <lastmod>2025-03-19T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/post/gdc-talk-tools/</loc>
+    <loc>http://localhost:1313/post/gdc-talk-tools/</loc>
     <lastmod>2025-03-19T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/tags/</loc>
+    <loc>http://localhost:1313/tags/</loc>
     <lastmod>2025-03-19T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/tags/talk/</loc>
+    <loc>http://localhost:1313/tags/talk/</loc>
     <lastmod>2025-03-19T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/post/</loc>
+    <loc>http://localhost:1313/post/</loc>
     <lastmod>2025-03-19T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/tags/talks/</loc>
+    <loc>http://localhost:1313/tags/talks/</loc>
     <lastmod>2025-03-19T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/tags/extension/</loc>
+    <loc>http://localhost:1313/tags/extension/</loc>
     <lastmod>2025-01-27T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/projects/neverway/</loc>
+    <loc>http://localhost:1313/projects/neverway/</loc>
     <lastmod>2025-01-27T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/projects/</loc>
+    <loc>http://localhost:1313/projects/</loc>
     <lastmod>2025-01-27T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/tags/projects/</loc>
+    <loc>http://localhost:1313/tags/projects/</loc>
     <lastmod>2025-01-27T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/post/oop-overrated/</loc>
+    <loc>http://localhost:1313/post/oop-overrated/</loc>
     <lastmod>2024-09-13T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/post/tips-future-proof-engine/</loc>
+    <loc>http://localhost:1313/post/tips-future-proof-engine/</loc>
     <lastmod>2024-08-21T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/articles/serialization/</loc>
+    <loc>http://localhost:1313/articles/serialization/</loc>
     <lastmod>2024-04-16T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/tags/blurbs/</loc>
+    <loc>http://localhost:1313/tags/blurbs/</loc>
     <lastmod>2024-04-16T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/tags/csharp/</loc>
+    <loc>http://localhost:1313/tags/csharp/</loc>
     <lastmod>2024-04-16T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/articles/</loc>
+    <loc>http://localhost:1313/articles/</loc>
     <lastmod>2024-04-16T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/tags/serialization/</loc>
+    <loc>http://localhost:1313/tags/serialization/</loc>
     <lastmod>2024-04-16T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/projects/murder/</loc>
+    <loc>http://localhost:1313/projects/murder/</loc>
     <lastmod>2023-07-07T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/projects/bang/</loc>
+    <loc>http://localhost:1313/projects/bang/</loc>
     <lastmod>2023-07-03T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/post/virtualcpp/</loc>
+    <loc>http://localhost:1313/post/virtualcpp/</loc>
     <lastmod>2023-06-01T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/projects/neocityexpress/</loc>
+    <loc>http://localhost:1313/projects/neocityexpress/</loc>
     <lastmod>2023-05-01T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/projects/gum/</loc>
+    <loc>http://localhost:1313/projects/gum/</loc>
     <lastmod>2023-04-27T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/arts/2023/</loc>
+    <loc>http://localhost:1313/arts/2023/</loc>
     <lastmod>2023-04-24T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/tags/art/</loc>
+    <loc>http://localhost:1313/tags/art/</loc>
     <lastmod>2023-04-24T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/arts/</loc>
+    <loc>http://localhost:1313/arts/</loc>
     <lastmod>2023-04-24T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/tags/arts/</loc>
+    <loc>http://localhost:1313/tags/arts/</loc>
     <lastmod>2023-04-24T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/arts/2022/</loc>
+    <loc>http://localhost:1313/arts/2022/</loc>
     <lastmod>2022-11-18T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/arts/i-can-still-drive/</loc>
+    <loc>http://localhost:1313/arts/i-can-still-drive/</loc>
     <lastmod>2022-11-18T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/projects/dotnet2md/</loc>
+    <loc>http://localhost:1313/projects/dotnet2md/</loc>
     <lastmod>2022-09-29T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/projects/very-own-ringtone/</loc>
+    <loc>http://localhost:1313/projects/very-own-ringtone/</loc>
     <lastmod>2022-09-29T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/post/net-rocks/</loc>
+    <loc>http://localhost:1313/post/net-rocks/</loc>
     <lastmod>2022-04-07T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/tags/podcast/</loc>
+    <loc>http://localhost:1313/tags/podcast/</loc>
     <lastmod>2022-04-07T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/arts/2021/</loc>
+    <loc>http://localhost:1313/arts/2021/</loc>
     <lastmod>2021-11-18T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/post/blazor-hotreload/</loc>
+    <loc>http://localhost:1313/post/blazor-hotreload/</loc>
     <lastmod>2021-11-09T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/tags/conference/</loc>
+    <loc>http://localhost:1313/tags/conference/</loc>
     <lastmod>2021-11-09T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/post/net-standup/</loc>
+    <loc>http://localhost:1313/post/net-standup/</loc>
     <lastmod>2021-06-24T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/tags/series/</loc>
+    <loc>http://localhost:1313/tags/series/</loc>
     <lastmod>2021-06-10T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/post/async-debug/</loc>
+    <loc>http://localhost:1313/post/async-debug/</loc>
     <lastmod>2021-06-10T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/tags/youtube/</loc>
+    <loc>http://localhost:1313/tags/youtube/</loc>
     <lastmod>2021-06-10T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/arts/stream/</loc>
+    <loc>http://localhost:1313/arts/stream/</loc>
     <lastmod>2021-01-18T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/arts/still-alive/</loc>
+    <loc>http://localhost:1313/arts/still-alive/</loc>
     <lastmod>2020-11-18T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/arts/2020/</loc>
+    <loc>http://localhost:1313/arts/2020/</loc>
     <lastmod>2020-01-18T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/arts/interview-zine/</loc>
+    <loc>http://localhost:1313/arts/interview-zine/</loc>
     <lastmod>2020-01-18T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/post/debugging-debugger/</loc>
+    <loc>http://localhost:1313/post/debugging-debugger/</loc>
     <lastmod>2019-03-14T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/website/about/</loc>
+    <loc>http://localhost:1313/about/</loc>
   </url><url>
-    <loc>http://localhost:1313/website/categories/</loc>
+    <loc>http://localhost:1313/categories/</loc>
   </url><url>
-    <loc>http://localhost:1313/website/series/</loc>
+    <loc>http://localhost:1313/series/</loc>
   </url>
 </urlset>

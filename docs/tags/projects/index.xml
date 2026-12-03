@@ -2,7 +2,7 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 	<channel>
 		<title>Projects on isadora</title>
-		<link>http://localhost:1313/website/tags/projects/</link>
+		<link>http://localhost:1313/tags/projects/</link>
 		<description>Recent content in Projects on isadora</description>
 		<generator>Hugo</generator>
 		<language>en</language>
@@ -14,61 +14,61 @@
 		
 			<lastBuildDate>Mon, 27 Jan 2025 00:00:00 +0000</lastBuildDate>
 		
-			<atom:link href="http://localhost:1313/website/tags/projects/index.xml" rel="self" type="application/rss+xml" />
+			<atom:link href="http://localhost:1313/tags/projects/index.xml" rel="self" type="application/rss+xml" />
 			<item>
 				<title>Neverway</title>
-				<link>http://localhost:1313/website/projects/neverway/</link>
+				<link>http://localhost:1313/projects/neverway/</link>
 				<pubDate>Mon, 27 Jan 2025 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/website/projects/neverway/</guid>
+				<guid>http://localhost:1313/projects/neverway/</guid>
 				<description>&lt;p&gt;Neverway is a nightmarish life sim RPG and &lt;a href=&#34;https://coldbloodinc.studio/&#34;&gt;Coldblood Inc.&lt;/a&gt;&amp;rsquo;s debut game.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>projects</title>
-				<link>http://localhost:1313/website/projects/</link>
+				<link>http://localhost:1313/projects/</link>
 				<pubDate>Mon, 27 Jan 2025 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/website/projects/</guid>
+				<guid>http://localhost:1313/projects/</guid>
 				<description></description>
 			</item>
 			<item>
 				<title>Murder</title>
-				<link>http://localhost:1313/website/projects/murder/</link>
+				<link>http://localhost:1313/projects/murder/</link>
 				<pubDate>Fri, 07 Jul 2023 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/website/projects/murder/</guid>
+				<guid>http://localhost:1313/projects/murder/</guid>
 				<description>&lt;p&gt;Murder is a 2D pixel art ECS game engine.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Bang</title>
-				<link>http://localhost:1313/website/projects/bang/</link>
+				<link>http://localhost:1313/projects/bang/</link>
 				<pubDate>Mon, 03 Jul 2023 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/website/projects/bang/</guid>
+				<guid>http://localhost:1313/projects/bang/</guid>
 				<description>&lt;p&gt;Bang is a Entity Component System (ECS) framework implemented in C#.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Neo City Express</title>
-				<link>http://localhost:1313/website/projects/neocityexpress/</link>
+				<link>http://localhost:1313/projects/neocityexpress/</link>
 				<pubDate>Mon, 01 May 2023 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/website/projects/neocityexpress/</guid>
+				<guid>http://localhost:1313/projects/neocityexpress/</guid>
 				<description>&lt;p&gt;Neo City Express was my Ludum Dare 53 entry.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Gum</title>
-				<link>http://localhost:1313/website/projects/gum/</link>
+				<link>http://localhost:1313/projects/gum/</link>
 				<pubDate>Thu, 27 Apr 2023 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/website/projects/gum/</guid>
+				<guid>http://localhost:1313/projects/gum/</guid>
 				<description>&lt;p&gt;Gum is a narrative scripting language that integrates with Murder Engine.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>dotnet2md</title>
-				<link>http://localhost:1313/website/projects/dotnet2md/</link>
+				<link>http://localhost:1313/projects/dotnet2md/</link>
 				<pubDate>Thu, 29 Sep 2022 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/website/projects/dotnet2md/</guid>
+				<guid>http://localhost:1313/projects/dotnet2md/</guid>
 				<description>&lt;p&gt;A tool that converts .NET metadata and XML documentation to markdown files.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Your very own ringtone!</title>
-				<link>http://localhost:1313/website/projects/very-own-ringtone/</link>
+				<link>http://localhost:1313/projects/very-own-ringtone/</link>
 				<pubDate>Thu, 29 Sep 2022 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/website/projects/very-own-ringtone/</guid>
+				<guid>http://localhost:1313/projects/very-own-ringtone/</guid>
 				<description>&lt;p&gt;An extension to add sounds to Visual Studio.&lt;/p&gt;</description>
 			</item>
 	</channel>

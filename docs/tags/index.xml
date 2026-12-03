@@ -2,7 +2,7 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 	<channel>
 		<title>Tags on isadora</title>
-		<link>https://isadorasophia.github.io/website/tags/</link>
+		<link>http://localhost:1313/website/tags/</link>
 		<description>Recent content in Tags on isadora</description>
 		<generator>Hugo</generator>
 		<language>en</language>
@@ -14,96 +14,96 @@
 		
 			<lastBuildDate>Wed, 19 Mar 2025 00:00:00 +0000</lastBuildDate>
 		
-			<atom:link href="https://isadorasophia.github.io/website/tags/index.xml" rel="self" type="application/rss+xml" />
+			<atom:link href="http://localhost:1313/website/tags/index.xml" rel="self" type="application/rss+xml" />
 			<item>
 				<title>Talk</title>
-				<link>https://isadorasophia.github.io/website/tags/talk/</link>
+				<link>http://localhost:1313/website/tags/talk/</link>
 				<pubDate>Wed, 19 Mar 2025 00:00:00 +0000</pubDate>
-				<guid>https://isadorasophia.github.io/website/tags/talk/</guid>
+				<guid>http://localhost:1313/website/tags/talk/</guid>
 				<description></description>
 			</item>
 			<item>
 				<title>Talks</title>
-				<link>https://isadorasophia.github.io/website/tags/talks/</link>
+				<link>http://localhost:1313/website/tags/talks/</link>
 				<pubDate>Wed, 19 Mar 2025 00:00:00 +0000</pubDate>
-				<guid>https://isadorasophia.github.io/website/tags/talks/</guid>
+				<guid>http://localhost:1313/website/tags/talks/</guid>
 				<description></description>
 			</item>
 			<item>
 				<title>Extension</title>
-				<link>https://isadorasophia.github.io/website/tags/extension/</link>
+				<link>http://localhost:1313/website/tags/extension/</link>
 				<pubDate>Mon, 27 Jan 2025 00:00:00 +0000</pubDate>
-				<guid>https://isadorasophia.github.io/website/tags/extension/</guid>
+				<guid>http://localhost:1313/website/tags/extension/</guid>
 				<description></description>
 			</item>
 			<item>
 				<title>Projects</title>
-				<link>https://isadorasophia.github.io/website/tags/projects/</link>
+				<link>http://localhost:1313/website/tags/projects/</link>
 				<pubDate>Mon, 27 Jan 2025 00:00:00 +0000</pubDate>
-				<guid>https://isadorasophia.github.io/website/tags/projects/</guid>
+				<guid>http://localhost:1313/website/tags/projects/</guid>
 				<description></description>
 			</item>
 			<item>
 				<title>Blurbs</title>
-				<link>https://isadorasophia.github.io/website/tags/blurbs/</link>
+				<link>http://localhost:1313/website/tags/blurbs/</link>
 				<pubDate>Tue, 16 Apr 2024 00:00:00 +0000</pubDate>
-				<guid>https://isadorasophia.github.io/website/tags/blurbs/</guid>
+				<guid>http://localhost:1313/website/tags/blurbs/</guid>
 				<description></description>
 			</item>
 			<item>
 				<title>Csharp</title>
-				<link>https://isadorasophia.github.io/website/tags/csharp/</link>
+				<link>http://localhost:1313/website/tags/csharp/</link>
 				<pubDate>Tue, 16 Apr 2024 00:00:00 +0000</pubDate>
-				<guid>https://isadorasophia.github.io/website/tags/csharp/</guid>
+				<guid>http://localhost:1313/website/tags/csharp/</guid>
 				<description></description>
 			</item>
 			<item>
 				<title>Serialization</title>
-				<link>https://isadorasophia.github.io/website/tags/serialization/</link>
+				<link>http://localhost:1313/website/tags/serialization/</link>
 				<pubDate>Tue, 16 Apr 2024 00:00:00 +0000</pubDate>
-				<guid>https://isadorasophia.github.io/website/tags/serialization/</guid>
+				<guid>http://localhost:1313/website/tags/serialization/</guid>
 				<description></description>
 			</item>
 			<item>
 				<title>Art</title>
-				<link>https://isadorasophia.github.io/website/tags/art/</link>
+				<link>http://localhost:1313/website/tags/art/</link>
 				<pubDate>Mon, 24 Apr 2023 00:00:00 +0000</pubDate>
-				<guid>https://isadorasophia.github.io/website/tags/art/</guid>
+				<guid>http://localhost:1313/website/tags/art/</guid>
 				<description></description>
 			</item>
 			<item>
 				<title>Arts</title>
-				<link>https://isadorasophia.github.io/website/tags/arts/</link>
+				<link>http://localhost:1313/website/tags/arts/</link>
 				<pubDate>Mon, 24 Apr 2023 00:00:00 +0000</pubDate>
-				<guid>https://isadorasophia.github.io/website/tags/arts/</guid>
+				<guid>http://localhost:1313/website/tags/arts/</guid>
 				<description></description>
 			</item>
 			<item>
 				<title>Podcast</title>
-				<link>https://isadorasophia.github.io/website/tags/podcast/</link>
+				<link>http://localhost:1313/website/tags/podcast/</link>
 				<pubDate>Thu, 07 Apr 2022 00:00:00 +0000</pubDate>
-				<guid>https://isadorasophia.github.io/website/tags/podcast/</guid>
+				<guid>http://localhost:1313/website/tags/podcast/</guid>
 				<description></description>
 			</item>
 			<item>
 				<title>Conference</title>
-				<link>https://isadorasophia.github.io/website/tags/conference/</link>
+				<link>http://localhost:1313/website/tags/conference/</link>
 				<pubDate>Tue, 09 Nov 2021 00:00:00 +0000</pubDate>
-				<guid>https://isadorasophia.github.io/website/tags/conference/</guid>
+				<guid>http://localhost:1313/website/tags/conference/</guid>
 				<description></description>
 			</item>
 			<item>
 				<title>Series</title>
-				<link>https://isadorasophia.github.io/website/tags/series/</link>
+				<link>http://localhost:1313/website/tags/series/</link>
 				<pubDate>Thu, 10 Jun 2021 00:00:00 +0000</pubDate>
-				<guid>https://isadorasophia.github.io/website/tags/series/</guid>
+				<guid>http://localhost:1313/website/tags/series/</guid>
 				<description></description>
 			</item>
 			<item>
 				<title>Youtube</title>
-				<link>https://isadorasophia.github.io/website/tags/youtube/</link>
+				<link>http://localhost:1313/website/tags/youtube/</link>
 				<pubDate>Thu, 10 Jun 2021 00:00:00 +0000</pubDate>
-				<guid>https://isadorasophia.github.io/website/tags/youtube/</guid>
+				<guid>http://localhost:1313/website/tags/youtube/</guid>
 				<description></description>
 			</item>
 	</channel>

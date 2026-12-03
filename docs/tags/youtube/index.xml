@@ -2,7 +2,7 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 	<channel>
 		<title>Youtube on isadora</title>
-		<link>https://isadorasophia.github.io/website/tags/youtube/</link>
+		<link>http://localhost:1313/website/tags/youtube/</link>
 		<description>Recent content in Youtube on isadora</description>
 		<generator>Hugo</generator>
 		<language>en</language>
@@ -14,12 +14,12 @@
 		
 			<lastBuildDate>Thu, 10 Jun 2021 00:00:00 +0000</lastBuildDate>
 		
-			<atom:link href="https://isadorasophia.github.io/website/tags/youtube/index.xml" rel="self" type="application/rss+xml" />
+			<atom:link href="http://localhost:1313/website/tags/youtube/index.xml" rel="self" type="application/rss+xml" />
 			<item>
 				<title>Visual Studio Toolbox - Why is async hard to debug?</title>
-				<link>https://isadorasophia.github.io/website/post/async-debug/</link>
+				<link>http://localhost:1313/website/post/async-debug/</link>
 				<pubDate>Thu, 10 Jun 2021 00:00:00 +0000</pubDate>
-				<guid>https://isadorasophia.github.io/website/post/async-debug/</guid>
+				<guid>http://localhost:1313/website/post/async-debug/</guid>
 				<description>&lt;p&gt;Series of videos explaining about async debugging in C#.&lt;/p&gt;</description>
 			</item>
 	</channel>

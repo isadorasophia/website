@@ -1,0 +1,995 @@
+<link rel="icon" href="//images/favicon/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/favicon/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/images/favicon/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/images/favicon/favicon-16x16.png">
+<link rel="manifest" href="/images/favicon/site.webmanifest">
+
+<!DOCTYPE html>
+<html lang="en">
+
+    <head><title>Adventures serializing absolutely everything in C# &ndash; isadora</title>
+<meta name="description" content="![](/images/html/me.png)">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8"/>
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.2/css/all.min.css" integrity="sha512-1sCRPdkRXhBV2PBLUdRb4tMg1w2YPf37qatUFeS7zlBy7jJI8Lf4VHwWfZZfpXtYSLy85pkm9GaYVYMfw5BC1A==" crossorigin="anonymous" />
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.1/css/academicons.min.css" integrity="sha512-b1ASx0WHgVFL5ZQhTgiPWX+68KjS38Jk87jg7pe+qC7q9YkEtFq0z7xCglv7qGIs/68d3mAp+StfC8WKC5SSAg==" crossorigin="anonymous" />
+
+
+<link rel="stylesheet" href="/css/palettes/bubblegum.css">
+<link rel="stylesheet" href="/css/risotto.css">
+<link rel="stylesheet" href="/css/custom.css">
+</head>
+
+    <body>
+        <div class="page">
+
+            <header class="page__header"><link rel="stylesheet" href="/css/syntax.css">
+<h1 class="page__logo"><a href="/" class="page__logo-inner">isadora</a></h1>
+<nav class="page__nav main-nav">
+    <ul>
+    
+    
+    <li class="main-nav__item"><a class="nav-main-item" href="/about/" title="">About</a></li>
+    
+    <li class="main-nav__item"><a class="nav-main-item" href="/arts/" title="arts">arts</a></li>
+    
+    <li class="main-nav__item"><a class="nav-main-item" href="/projects/" title="projects">projects</a></li>
+    
+    <li class="main-nav__item"><a class="nav-main-item active" href="/articles/" title="rambles">rambles</a></li>
+    
+    <li class="main-nav__item"><a class="nav-main-item" href="/post/" title="talks">talks</a></li>
+    
+    </ul>
+</nav>
+
+</header>
+
+            <section class="page__body">
+    <header class="content__header">
+        <h1>Adventures serializing absolutely everything in C#</h1>
+    </header>
+    <div class="content__body">
+        <p>Welcome to my fantastic journey porting <a href="https://github.com/JamesNK/Newtonsoft.Json">Newtonsoft.Json</a> (a very cool and dead library) to System.Text.Json (C# now built-in serialization).</p>
+<p>Note that this whole article is written as of <strong>April, 2024 (.NET 8)</strong>. In other words, the chance that all of this will be legacy code in a year or so is very high, especially since C# keeps <a href="https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-8/">doubling its speed every year</a> and the best practices of today are the legacy practices of tomorrow&hellip;</p>
+<center> 
+    <img width="180" src="/images/serialization/club-penguin.png" /> <br>
+    <i>How this article will age a year from now.</i>
+</center>
+<h2 id="why-would-you-do-all-this-work">Why would you do all this work?</h2>
+<p>The target for this is, of course, my game engine: <a href="https://github.com/isadorasophia/murder">Murder Engine</a>. This is an extremely long-term project of my own and I always have the best technical interests in mind when making decisions around it. My main goals were to:</p>
+<ul>
+<li>Trim as many third-party dependencies as I can.</li>
+<li>Target native AOT when compiling games for web and consoles.</li>
+<li>Always stay on top of the latest .NET releases.</li>
+<li>Performance&hellip;? <em>Question mark?</em></li>
+</ul>
+<blockquote>
+<p>⚠️ Note that I <strong>did not</strong> make this decision out of performance. This was not an issue at the time and I did not know how System.Text.Json would perform against Newtonsoft ahead of time. If performance was my focus, I would have just opened <a href="https://github.com/microsoft/perfview">PerfView</a> and trimmed all the hot paths until Newtonsoft was the absolute bottleneck. This was not the time for that, so I made this migration being okay even with a performance regression. I would soon find out, anyway.</p>
+</blockquote>
+<p>The part that bothered me the most was about Newtonsoft not being kept up with the latest C# features (e.g. <code>init</code> properties or native AOT) or <em>any</em> updates, for that matter. While this is understandable, it just meant that it was time for me to move on.</p>
+<h2 id="recipe-for-my-perfect-serializer">Recipe for my perfect serializer</h2>
+<p>I am very picky regarding serialization in my engine. I want my workflow to be <em>fast</em> and I want to think of serialization as little as possible when making content. I also want to keep implementation details hidden <em>as much as I can</em>. This means read-only and private fields everywhere. In summary:</p>
+<ul>
+<li>Private fields</li>
+<li>Properties with private setters</li>
+<li>Ignore getter-only properties</li>
+<li>A <em>lot</em> of immutable arrays and dictionaries</li>
+<li>Dictionaries with keys other than strings or enums</li>
+<li>Polymorphism: Abstract types have to be okay for implementations in <strong>different assemblies</strong></li>
+</ul>
+<p>It was very easy to implement all of these in Newtonsoft with custom converters, which only relied on reflection. It was almost impossible to do this in .NET 7 with System.Text.Json and source generation. However, as of .NET 8, things started to look not as bleak&hellip;</p>
+<p>At the end of it all, I was able to successfully:</p>
+<ul>
+<li>✅ Convert all my data structures from Newtonsoft to System.Text.Json without any manual work and guaranteeing no loss of data.</li>
+<li>✅ Publish with native AOT and trimming without special casing of any type other than my game assemblies.</li>
+<li>✅ Other than replacing my <code>[JsonProperty]</code> attributes and getting rid of <code>using Newtonsoft.Json</code>, <strong>I didn&rsquo;t need to change any of my existing code</strong> to accommodate the change.</li>
+</ul>
+<p>Finally, I would say this article is probably better intended for any of the following people:</p>
+<ul>
+<li>Want to move to System.Text.Json but need the extensibility of Newtonsoft.</li>
+<li>Are looking to workaround a very specific weird problem in System.Text.Json.</li>
+<li>Like to use private fields and interfaces as much as I do.</li>
+<li>Want to go down a rabbit hole.</li>
+<li><s>Myself one year from now</s>.</li>
+</ul>
+<p>I will now break down into sections for each of the problems I had to address. Hopefully, this will make it easier to read if you are only interested in some of these and don&rsquo;t care about the other ones:</p>
+<blockquote>
+<ol>
+<li><a href="/articles/serialization/#1">Polymorphism from an interface declared in a separate assembly</a></li>
+<li><a href="/articles/serialization/#2">Serialize read-only fields and ignore read-only properties</a></li>
+<li><a href="/articles/serialization/#3">Private fields</a></li>
+<li><a href="/articles/serialization/#4">Making it not explode with hot reload 🔥</a></li>
+<li><a href="/articles/serialization/#5">Serializing weird dictionaries</a></li>
+<li><a href="/articles/serialization/#6">Source generating from my source generated code</a></li>
+<li><a href="/articles/serialization/#7">Use metadata from a parent assembly on the source generator</a></li>
+<li><a href="/articles/serialization/#8">Choosing which types should be serialized</a></li>
+<li><a href="/articles/serialization/#9">Verifying if it works flawlessly!</a></li>
+</ol>
+</blockquote>
+<center> 
+    <img width="250" src="/images/serialization/soma.jpg" /> <br>
+    <i>How it felt dealing with each of these problems.</i> 
+</center>
+<h3 id="1">1. Polymorphism from an interface declared in a separate assembly</h3>
+<p>While System.Text.Json on .NET 8 does support polymorphism, all the docs suggested that I was supposed to do something like this:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="na">[JsonDerivedType(typeof(PrefabAsset))]</span>
+</span></span><span class="line"><span class="cl"><span class="kd">public</span> <span class="kd">abstract</span> <span class="k">class</span> <span class="nc">GameAsset</span> 
+</span></span><span class="line"><span class="cl"><span class="p">{</span> <span class="p">...</span>
+</span></span></code></pre></div><p>Which is just not reasonable to me. <code>GameAsset</code> is declared on <code>Murder.dll</code>, the engine assembly. My game, <code>Game.dll</code>, imports the engine and implements as many assets as it wants. This means that the engine has no visibility over my game types by design.</p>
+<p>However! There was another option. I could <strong>tweak the contract model itself</strong> so it supports my derived types. This is explained a <a href="https://learn.microsoft.com/en-us/dotnet/standard/serialization/system-text-json/polymorphism?pivots=dotnet-8-0#configure-polymorphism-with-the-contract-model">tiny bit</a> in the official documentation. My implementation ended up slightly different:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="na">[JsonSerializable(typeof(Murder.Assets.GameAsset))]</span>
+</span></span><span class="line"><span class="cl"><span class="na">[JsonSerializable(typeof(Murder.Assets.PrefabAsset))]</span>
+</span></span><span class="line"><span class="cl"><span class="kd">public</span> <span class="kd">partial</span> <span class="k">class</span> <span class="nc">MurderSourceGenerationContext</span> <span class="p">:</span> <span class="n">JsonSerializerContext</span> <span class="p">{</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kd">private</span> <span class="kd">static</span> <span class="k">readonly</span> <span class="n">JsonSerializerOptions</span> <span class="n">_options</span> <span class="p">=</span> <span class="k">new</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="n">TypeInfoResolver</span> <span class="p">=</span> <span class="n">MurderSourceGenerationContext</span><span class="p">.</span><span class="n">Default</span>
+</span></span><span class="line"><span class="cl">    <span class="p">.</span><span class="n">WithModifiers</span><span class="p">(</span>
+</span></span><span class="line"><span class="cl">        <span class="kd">static</span> <span class="n">typeInfo</span> <span class="p">=&gt;</span>
+</span></span><span class="line"><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="k">if</span> <span class="p">(</span><span class="n">typeInfo</span><span class="p">.</span><span class="n">Type</span> <span class="p">==</span> <span class="k">typeof</span><span class="p">(</span><span class="n">Murder</span><span class="p">.</span><span class="n">Assets</span><span class="p">.</span><span class="n">GameAsset</span><span class="p">))</span>
+</span></span><span class="line"><span class="cl">            <span class="p">{</span>
+</span></span><span class="line"><span class="cl">                <span class="n">typeInfo</span><span class="p">.</span><span class="n">PolymorphismOptions</span> <span class="p">=</span> <span class="k">new</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl">                <span class="p">{</span>
+</span></span><span class="line"><span class="cl">                    <span class="n">DerivedTypes</span> <span class="p">=</span>
+</span></span><span class="line"><span class="cl">                    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">                        <span class="k">new</span> <span class="n">JsonDerivedType</span><span class="p">(</span><span class="k">typeof</span><span class="p">(</span><span class="n">Murder</span><span class="p">.</span><span class="n">Assets</span><span class="p">.</span><span class="n">PrefabAsset</span><span class="p">),</span> 
+</span></span><span class="line"><span class="cl">                            <span class="n">typeDiscriminator</span><span class="p">:</span> <span class="s">&#34;Murder.Assets.PrefabAsset&#34;</span><span class="p">))</span>
+</span></span><span class="line"><span class="cl">                    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">                <span class="p">}</span>
+</span></span><span class="line"><span class="cl">            <span class="p">}</span>
+</span></span><span class="line"><span class="cl">        <span class="p">})</span>
+</span></span><span class="line"><span class="cl"><span class="p">};</span>
+</span></span></code></pre></div><p>The implementation of <code>WithModifiers</code> looks like this:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="kd">public</span> <span class="kd">static</span> <span class="n">IJsonTypeInfoResolver</span> <span class="n">WithModifiers</span><span class="p">(</span>
+</span></span><span class="line"><span class="cl">    <span class="k">this</span> <span class="n">IJsonTypeInfoResolver</span> <span class="n">resolver</span><span class="p">,</span> 
+</span></span><span class="line"><span class="cl">    <span class="k">params</span> <span class="n">Action</span><span class="p">&lt;</span><span class="n">JsonTypeInfo</span><span class="p">&gt;[]</span> <span class="n">modifiers</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">=&gt;</span> <span class="k">new</span> <span class="n">ModifierResolver</span><span class="p">(</span><span class="n">resolver</span><span class="p">,</span> <span class="n">modifiers</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kd">private</span> <span class="kd">sealed</span> <span class="k">class</span> <span class="nc">ModifierResolver</span> <span class="p">:</span> <span class="n">IJsonTypeInfoResolver</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="kd">private</span> <span class="k">readonly</span> <span class="n">IJsonTypeInfoResolver</span> <span class="n">_source</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="kd">private</span> <span class="k">readonly</span> <span class="n">Action</span><span class="p">&lt;</span><span class="n">JsonTypeInfo</span><span class="p">&gt;[]</span> <span class="n">_modifiers</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="n">ModifierResolver</span><span class="p">(</span><span class="n">IJsonTypeInfoResolver</span> <span class="n">source</span><span class="p">,</span> 
+</span></span><span class="line"><span class="cl">        <span class="n">Action</span><span class="p">&lt;</span><span class="n">JsonTypeInfo</span><span class="p">&gt;[]</span> <span class="n">modifiers</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="n">_source</span> <span class="p">=</span> <span class="n">source</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="n">_modifiers</span> <span class="p">=</span> <span class="n">modifiers</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="n">JsonTypeInfo</span><span class="p">?</span> <span class="n">GetTypeInfo</span><span class="p">(</span><span class="n">Type</span> <span class="n">type</span><span class="p">,</span> <span class="n">JsonSerializerOptions</span> <span class="n">options</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="n">JsonTypeInfo</span><span class="p">?</span> <span class="n">typeInfo</span> <span class="p">=</span> <span class="n">_source</span><span class="p">.</span><span class="n">GetTypeInfo</span><span class="p">(</span><span class="n">type</span><span class="p">,</span> <span class="n">options</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">typeInfo</span> <span class="p">!=</span> <span class="kc">null</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="k">foreach</span> <span class="p">(</span><span class="n">Action</span><span class="p">&lt;</span><span class="n">JsonTypeInfo</span><span class="p">&gt;</span> <span class="n">modifier</span> <span class="k">in</span> <span class="n">_modifiers</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">            <span class="p">{</span>
+</span></span><span class="line"><span class="cl">                <span class="n">modifier</span><span class="p">(</span><span class="n">typeInfo</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">            <span class="p">}</span>
+</span></span><span class="line"><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="k">return</span> <span class="n">typeInfo</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><blockquote>
+<p>I <strong>highly recommend</strong> trying all of this in a separate console project. Do not just start doing it in your project, or this will likely get overwheming and mess up your assets very quickly. You want a controlled environment.</p>
+</blockquote>
+<p>This effectively allowed me to do something like:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="n">PrefabAsset</span> <span class="n">prefab</span> <span class="p">=</span> <span class="k">new</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kt">string</span> <span class="n">json</span> <span class="p">=</span> <span class="n">JsonSerializer</span><span class="p">.</span><span class="n">Serialize</span><span class="p">&lt;</span><span class="n">GameAsset</span><span class="p">&gt;(</span><span class="n">asset</span><span class="p">,</span> <span class="n">_options</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl"><span class="n">PrefabAsset</span> <span class="n">deserializedPrefab</span> <span class="p">=</span> 
+</span></span><span class="line"><span class="cl">    <span class="n">JsonSerializer</span><span class="p">.</span><span class="n">Deserialize</span><span class="p">&lt;</span><span class="n">GameAsset</span><span class="p">&gt;(</span><span class="n">json</span><span class="p">,</span> <span class="n">_options</span><span class="p">);</span>
+</span></span></code></pre></div><p>This also worked when deserializing interfaces declared in fields:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">PrefabAsset</span> <span class="p">:</span> <span class="n">GameAsset</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="k">readonly</span> <span class="n">ImmutableArray</span><span class="p">&lt;</span><span class="n">IComponents</span><span class="p">&gt;</span> <span class="n">Components</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><p>As long as I added all the components that derive from <code>IComponent</code> in the code above, this is precisely what I needed for my engine.</p>
+<h3 id="2">2. Serialize read-only fields and ignore read-only properties</h3>
+<p>The serializer actually does support read-only fields by default!</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="kd">private</span> <span class="kd">static</span> <span class="k">readonly</span> <span class="n">JsonSerializerOptions</span> <span class="n">_options</span> <span class="p">=</span> <span class="k">new</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="n">IncludeFields</span> <span class="p">=</span> <span class="kc">true</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">    <span class="n">IgnoreReadOnlyFields</span> <span class="p">=</span> <span class="kc">false</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">    <span class="n">IgnoreReadOnlyProperties</span> <span class="p">=</span> <span class="kc">true</span>
+</span></span><span class="line"><span class="cl"><span class="p">};</span>
+</span></span></code></pre></div><p>You may notice that I am ignoring read-only <strong>properties</strong>, because I want to avoid serializing properties such as:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">PrefabAsset</span> <span class="p">:</span> <span class="n">GameAsset</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl"><span class="na">    [Serialize]</span>
+</span></span><span class="line"><span class="cl">    <span class="kd">private</span> <span class="k">readonly</span> <span class="n">ImmutableArray</span><span class="p">&lt;</span><span class="n">IComponents</span><span class="p">&gt;</span> <span class="n">_cache</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="k">readonly</span> <span class="n">ImmutableArray</span><span class="p">&lt;</span><span class="n">IComponents</span><span class="p">&gt;</span> <span class="n">Components</span> <span class="p">=&gt;</span> <span class="n">_cache</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><p>Except that it <strong>doesn&rsquo;t really work</strong>. By design, <code>IgnoreReadOnlyProperties</code> will skip properties without a setter <a href="https://github.com/dotnet/runtime/issues/37599#issuecomment-669742740">except if those return a collection type</a>. The guidance is to manually add a <code>[JsonIgnore]</code> when choosing to not serialize these properties&hellip;</p>
+<p>Well, this doesn&rsquo;t really work for me. All my getter properties are only there so it&rsquo;s easier to read. If I wanted to serialize it, I would&rsquo;ve used <code>init</code> for that. So I decided to brute force my way with <del>*reflection</del>*.</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="kd">private</span> <span class="kd">static</span> <span class="k">readonly</span> <span class="n">JsonSerializerOptions</span> <span class="n">_options</span> <span class="p">=</span> <span class="k">new</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="n">TypeInfoResolver</span> <span class="p">=</span> <span class="n">MurderSourceGenerationContext</span><span class="p">.</span><span class="n">Default</span>
+</span></span><span class="line"><span class="cl">        <span class="p">.</span><span class="n">WithModifiers</span><span class="p">(</span><span class="n">MyOwnPropertyModifier</span><span class="p">),</span>
+</span></span><span class="line"><span class="cl">    <span class="n">IncludeFields</span> <span class="p">=</span> <span class="kc">true</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">    <span class="n">IgnoreReadOnlyFields</span> <span class="p">=</span> <span class="kc">false</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">    <span class="n">IgnoreReadOnlyProperties</span> <span class="p">=</span> <span class="kc">true</span>
+</span></span><span class="line"><span class="cl"><span class="p">};</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kd">private</span> <span class="kd">static</span> <span class="k">void</span> <span class="n">MyOwnPropertyModifier</span><span class="p">(</span><span class="n">JsonTypeInfo</span> <span class="n">jsonTypeInfo</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="k">if</span> <span class="p">(</span><span class="n">jsonTypeInfo</span><span class="p">.</span><span class="n">Kind</span> <span class="p">!=</span> <span class="n">JsonTypeInfoKind</span><span class="p">.</span><span class="n">Object</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="k">return</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">Type</span><span class="p">?</span> <span class="n">t</span> <span class="p">=</span> <span class="n">jsonTypeInfo</span><span class="p">.</span><span class="n">Type</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="k">if</span> <span class="p">(</span><span class="n">t</span><span class="p">.</span><span class="n">Assembly</span><span class="p">.</span><span class="n">FullName</span> <span class="k">is</span> <span class="kc">null</span> <span class="p">||</span> <span class="n">t</span><span class="p">.</span><span class="n">Assembly</span><span class="p">.</span><span class="n">FullName</span><span class="p">.</span><span class="n">StartsWith</span><span class="p">(</span><span class="s">&#34;System&#34;</span><span class="p">))</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="c1">// Ignore system types.</span>
+</span></span><span class="line"><span class="cl">        <span class="k">return</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="p">=</span> <span class="m">0</span><span class="p">;</span> <span class="n">i</span> <span class="p">&lt;</span> <span class="n">jsonTypeInfo</span><span class="p">.</span><span class="n">Properties</span><span class="p">.</span><span class="n">Count</span><span class="p">;</span> <span class="p">++</span><span class="n">i</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="n">JsonPropertyInfo</span> <span class="n">property</span> <span class="p">=</span> <span class="n">jsonTypeInfo</span><span class="p">.</span><span class="n">Properties</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="kt">bool</span> <span class="n">shouldRemoveProperty</span> <span class="p">=</span> <span class="n">ShouldRemoveProperty</span><span class="p">(</span><span class="n">property</span><span class="p">,</span> <span class="n">t</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">shouldRemoveProperty</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="n">jsonTypeInfo</span><span class="p">.</span><span class="n">Properties</span><span class="p">.</span><span class="n">RemoveAt</span><span class="p">(</span><span class="n">i</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">            <span class="p">--</span><span class="n">i</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kd">private</span> <span class="kd">static</span> <span class="kt">bool</span> <span class="n">ShouldRemoveProperty</span><span class="p">(</span><span class="n">JsonPropertyInfo</span> <span class="n">property</span><span class="p">,</span> <span class="n">Type</span> <span class="n">t</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="k">if</span> <span class="p">(</span><span class="n">property</span><span class="p">.</span><span class="n">ShouldSerialize</span> <span class="k">is</span> <span class="n">not</span> <span class="kc">null</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="c1">// This means that are already rules in place that will likely deal </span>
+</span></span><span class="line"><span class="cl">        <span class="c1">// with this serialization.</span>
+</span></span><span class="line"><span class="cl">        <span class="k">return</span> <span class="kc">false</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">if</span> <span class="p">(</span><span class="n">property</span><span class="p">.</span><span class="n">Set</span> <span class="k">is</span> <span class="n">not</span> <span class="kc">null</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="c1">// Setter is available! Don&#39;t bother.</span>
+</span></span><span class="line"><span class="cl">        <span class="k">return</span> <span class="kc">false</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">if</span> <span class="p">(</span><span class="n">t</span><span class="p">.</span><span class="n">GetProperty</span><span class="p">(</span><span class="n">property</span><span class="p">.</span><span class="n">Name</span><span class="p">)</span> <span class="k">is</span> <span class="n">not</span> <span class="n">PropertyInfo</span> <span class="n">prop</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="c1">// Fields are okay!</span>
+</span></span><span class="line"><span class="cl">        <span class="k">return</span> <span class="kc">false</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">if</span> <span class="p">(</span><span class="n">prop</span><span class="p">.</span><span class="n">SetMethod</span> <span class="k">is</span> <span class="n">not</span> <span class="kc">null</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="c1">// Private setters are okay.</span>
+</span></span><span class="line"><span class="cl">        <span class="n">property</span><span class="p">.</span><span class="n">Set</span> <span class="p">=</span> <span class="n">prop</span><span class="p">.</span><span class="n">SetValue</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="k">return</span> <span class="kc">false</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">// Skip readonly properties.</span>
+</span></span><span class="line"><span class="cl">    <span class="k">return</span> <span class="kc">true</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><p>I wasn&rsquo;t happy that I needed to call <code>t.GetProperty</code> for every property in the resolver, but that didn&rsquo;t seem to have a perf impact. It was mostly a trade-off between doing that or adding a <code>[JsonIgnore]</code> for every getter property in my project. While I like performance, between that and a fast inner dev loop, I would rather go with a faster dev loop (until a certain point).</p>
+<h3 id="3">3. Private fields</h3>
+<p>Reading what was new in <a href="https://devblogs.microsoft.com/dotnet/system-text-json-in-dotnet-8/">System.Text.Json in .NET 8</a>, I was very happy to see that they were now supporting <a href="https://devblogs.microsoft.com/dotnet/system-text-json-in-dotnet-8/#extend-jsonincludeattribute-and-jsonconstructorattribute-support-to-non-public-members">non-public members</a>&hellip; as long as they were not private. Which did not solve my problem.</p>
+<p>Not only that, but I noticed that all my read-only fields from <a href="/articles/serialization/#2">step #2</a> were only deserialized if <strong>they had a matching constructor parameter</strong>. While this seemed okay, I can&rsquo;t risk having my asset incorrectly serializing data since I have <em>way</em> too many <code>public readonly fields</code> around. It just doesn&rsquo;t scale well.</p>
+<blockquote>
+<p>You may have noticed that I could&rsquo;ve used source generation to solve this. This is perfectly reasonable if this is your performance bottleneck. However, this was not really my performance bottleneck and I chose to prioritize readability and simplicity of the code. There are no right answers here, it&rsquo;s up to you.</p>
+</blockquote>
+<p>I also used the same <code>MyOwnPropertyModifier</code> from <a href="/articles/serialization/#2">step #2</a> to address this:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="kd">private</span> <span class="kd">static</span> <span class="k">void</span> <span class="n">MyOwnPropertyModifier</span><span class="p">(</span><span class="n">JsonTypeInfo</span> <span class="n">jsonTypeInfo</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="c1">// (code from #2)</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">while</span> <span class="p">(</span><span class="n">t</span> <span class="k">is</span> <span class="n">not</span> <span class="kc">null</span> <span class="p">&amp;&amp;</span> <span class="n">t</span><span class="p">.</span><span class="n">Assembly</span><span class="p">.</span><span class="n">FullName</span> <span class="k">is</span> <span class="kt">string</span> <span class="n">name</span> <span class="p">&amp;&amp;</span> 
+</span></span><span class="line"><span class="cl">        <span class="p">!</span><span class="n">name</span><span class="p">.</span><span class="n">StartsWith</span><span class="p">(</span><span class="s">&#34;System&#34;</span><span class="p">))</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">_types</span><span class="p">.</span><span class="n">TryGetValue</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="k">out</span> <span class="kt">var</span> <span class="n">extraFieldsInParentType</span><span class="p">))</span>
+</span></span><span class="line"><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="k">if</span> <span class="p">(</span><span class="n">extraFieldsInParentType</span> <span class="k">is</span> <span class="n">not</span> <span class="kc">null</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">            <span class="p">{</span>
+</span></span><span class="line"><span class="cl">                <span class="k">foreach</span> <span class="p">(</span><span class="n">JsonPropertyInfo</span> <span class="n">info</span> <span class="k">in</span> <span class="n">extraFieldsInParentType</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">                <span class="p">{</span>
+</span></span><span class="line"><span class="cl">                    <span class="k">if</span> <span class="p">(!</span><span class="n">existingProperties</span><span class="p">.</span><span class="n">Contains</span><span class="p">(</span><span class="n">info</span><span class="p">.</span><span class="n">Name</span><span class="p">))</span>
+</span></span><span class="line"><span class="cl">                    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">                        <span class="n">JsonPropertyInfo</span> <span class="n">infoForThisType</span> <span class="p">=</span> 
+</span></span><span class="line"><span class="cl">                            <span class="n">jsonTypeInfo</span><span class="p">.</span><span class="n">CreateJsonPropertyInfo</span><span class="p">(</span>
+</span></span><span class="line"><span class="cl">                                <span class="n">info</span><span class="p">.</span><span class="n">PropertyType</span><span class="p">,</span> <span class="n">info</span><span class="p">.</span><span class="n">Name</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">                        <span class="n">infoForThisType</span><span class="p">.</span><span class="n">Get</span> <span class="p">=</span> <span class="n">info</span><span class="p">.</span><span class="n">Get</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">                        <span class="n">infoForThisType</span><span class="p">.</span><span class="n">Set</span> <span class="p">=</span> <span class="n">info</span><span class="p">.</span><span class="n">Set</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">                        <span class="n">jsonTypeInfo</span><span class="p">.</span><span class="n">Properties</span><span class="p">.</span><span class="n">Add</span><span class="p">(</span><span class="n">infoForThisType</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">                        <span class="n">existingProperties</span><span class="p">.</span><span class="n">Add</span><span class="p">(</span><span class="n">infoForThisType</span><span class="p">.</span><span class="n">Name</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">                    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">                <span class="p">}</span>
+</span></span><span class="line"><span class="cl">            <span class="p">}</span>
+</span></span><span class="line"><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="cl">        <span class="k">else</span>
+</span></span><span class="line"><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="kt">bool</span> <span class="n">fetchedConstructors</span> <span class="p">=</span> <span class="kc">false</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">            <span class="n">HashSet</span><span class="p">&lt;</span><span class="kt">string</span><span class="p">&gt;?</span> <span class="n">parameters</span> <span class="p">=</span> <span class="kc">null</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">            <span class="c1">// Slightly evil in progress code. If a public field is *not* found as</span>
+</span></span><span class="line"><span class="cl">            <span class="c1">// any of the constructor parameters,</span>
+</span></span><span class="line"><span class="cl">            <span class="c1">// manually use the setter via reflection. I don&#39;t care.</span>
+</span></span><span class="line"><span class="cl">            <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="p">=</span> <span class="m">0</span><span class="p">;</span> <span class="n">i</span> <span class="p">&lt;</span> <span class="n">jsonTypeInfo</span><span class="p">.</span><span class="n">Properties</span><span class="p">.</span><span class="n">Count</span><span class="p">;</span> <span class="n">i</span><span class="p">++)</span>
+</span></span><span class="line"><span class="cl">            <span class="p">{</span>
+</span></span><span class="line"><span class="cl">                <span class="n">JsonPropertyInfo</span> <span class="n">info</span> <span class="p">=</span> <span class="n">jsonTypeInfo</span><span class="p">.</span><span class="n">Properties</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">                <span class="k">if</span> <span class="p">(</span><span class="n">info</span><span class="p">.</span><span class="n">Set</span> <span class="k">is</span> <span class="n">not</span> <span class="kc">null</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">                <span class="p">{</span>
+</span></span><span class="line"><span class="cl">                    <span class="k">continue</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">                <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">                <span class="k">if</span> <span class="p">(!</span><span class="n">fetchedConstructors</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">                <span class="p">{</span>
+</span></span><span class="line"><span class="cl">                    <span class="n">parameters</span> <span class="p">=</span> <span class="n">FetchConstructorParameters</span><span class="p">(</span><span class="n">t</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">                <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">                <span class="k">if</span> <span class="p">(</span><span class="n">parameters</span> <span class="k">is</span> <span class="kc">null</span> <span class="p">||</span> <span class="p">!</span><span class="n">parameters</span><span class="p">.</span><span class="n">Contains</span><span class="p">(</span><span class="n">info</span><span class="p">.</span><span class="n">Name</span><span class="p">))</span>
+</span></span><span class="line"><span class="cl">                <span class="p">{</span>
+</span></span><span class="line"><span class="cl">                    <span class="n">FieldInfo</span><span class="p">?</span> <span class="n">field</span> <span class="p">=</span> <span class="n">t</span><span class="p">.</span><span class="n">GetField</span><span class="p">(</span><span class="n">info</span><span class="p">.</span><span class="n">Name</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">                    <span class="k">if</span> <span class="p">(</span><span class="n">field</span> <span class="k">is</span> <span class="n">not</span> <span class="kc">null</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">                    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">                        <span class="n">info</span><span class="p">.</span><span class="n">Set</span> <span class="p">=</span> <span class="n">field</span><span class="p">.</span><span class="n">SetValue</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">                    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">                <span class="p">}</span>
+</span></span><span class="line"><span class="cl">            <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">            <span class="n">List</span><span class="p">&lt;</span><span class="n">JsonPropertyInfo</span><span class="p">&gt;?</span> <span class="n">extraPrivateProperties</span> <span class="p">=</span> <span class="kc">null</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">            <span class="c1">// Now, this is okay. There is not much to do here. If the field is </span>
+</span></span><span class="line"><span class="cl">            <span class="c1">// private, manually fallback to reflection.</span>
+</span></span><span class="line"><span class="cl">            <span class="k">foreach</span> <span class="p">(</span><span class="n">FieldInfo</span> <span class="n">field</span> <span class="k">in</span> <span class="n">t</span><span class="p">.</span><span class="n">GetFields</span><span class="p">(</span>
+</span></span><span class="line"><span class="cl">                <span class="n">BindingFlags</span><span class="p">.</span><span class="n">Instance</span> <span class="p">|</span> <span class="n">BindingFlags</span><span class="p">.</span><span class="n">NonPublic</span><span class="p">))</span>
+</span></span><span class="line"><span class="cl">            <span class="p">{</span>
+</span></span><span class="line"><span class="cl">                <span class="k">if</span> <span class="p">(!</span><span class="n">Attribute</span><span class="p">.</span><span class="n">IsDefined</span><span class="p">(</span><span class="n">field</span><span class="p">,</span> <span class="k">typeof</span><span class="p">(</span><span class="n">SerializeAttribute</span><span class="p">))</span> <span class="p">&amp;&amp;</span> 
+</span></span><span class="line"><span class="cl">                    <span class="p">!</span><span class="n">Attribute</span><span class="p">.</span><span class="n">IsDefined</span><span class="p">(</span><span class="n">field</span><span class="p">,</span> <span class="k">typeof</span><span class="p">(</span><span class="n">ShowInEditorAttribute</span><span class="p">)))</span>
+</span></span><span class="line"><span class="cl">                <span class="p">{</span>
+</span></span><span class="line"><span class="cl">                    <span class="c1">// private field should be ignored.</span>
+</span></span><span class="line"><span class="cl">                    <span class="k">continue</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">                <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">                <span class="kt">string</span> <span class="n">fieldName</span> <span class="p">=</span> <span class="n">field</span><span class="p">.</span><span class="n">Name</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">                <span class="c1">// We may need to manually format names for private fields so it </span>
+</span></span><span class="line"><span class="cl">                <span class="c1">// matches with constructor.</span>
+</span></span><span class="line"><span class="cl">                <span class="k">if</span> <span class="p">(</span><span class="n">fieldName</span><span class="p">.</span><span class="n">StartsWith</span><span class="p">(</span><span class="sc">&#39;_&#39;</span><span class="p">))</span>
+</span></span><span class="line"><span class="cl">                <span class="p">{</span>
+</span></span><span class="line"><span class="cl">                    <span class="n">fieldName</span> <span class="p">=</span> <span class="n">fieldName</span><span class="p">[</span><span class="m">1.</span><span class="p">.];</span>
+</span></span><span class="line"><span class="cl">                <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">                <span class="k">if</span> <span class="p">(</span><span class="n">existingProperties</span><span class="p">.</span><span class="n">Contains</span><span class="p">(</span><span class="n">fieldName</span><span class="p">))</span>
+</span></span><span class="line"><span class="cl">                <span class="p">{</span>
+</span></span><span class="line"><span class="cl">                    <span class="c1">// already tracked?</span>
+</span></span><span class="line"><span class="cl">                    <span class="k">continue</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">                <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">                <span class="n">JsonPropertyInfo</span> <span class="n">jsonPropertyInfo</span> <span class="p">=</span> <span class="n">jsonTypeInfo</span><span class="p">.</span><span class="n">CreateJsonPropertyInfo</span><span class="p">(</span><span class="n">field</span><span class="p">.</span><span class="n">FieldType</span><span class="p">,</span> <span class="n">fieldName</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">                <span class="n">jsonPropertyInfo</span><span class="p">.</span><span class="n">Get</span> <span class="p">=</span> <span class="n">field</span><span class="p">.</span><span class="n">GetValue</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">                <span class="n">jsonPropertyInfo</span><span class="p">.</span><span class="n">Set</span> <span class="p">=</span> <span class="n">field</span><span class="p">.</span><span class="n">SetValue</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">                <span class="n">jsonTypeInfo</span><span class="p">.</span><span class="n">Properties</span><span class="p">.</span><span class="n">Add</span><span class="p">(</span><span class="n">jsonPropertyInfo</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">                <span class="n">extraPrivateProperties</span> <span class="p">??=</span> <span class="p">[];</span>
+</span></span><span class="line"><span class="cl">                <span class="n">extraPrivateProperties</span><span class="p">.</span><span class="n">Add</span><span class="p">(</span><span class="n">jsonPropertyInfo</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">                <span class="n">existingProperties</span><span class="p">.</span><span class="n">Add</span><span class="p">(</span><span class="n">jsonPropertyInfo</span><span class="p">.</span><span class="n">Name</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">            <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">            <span class="n">_types</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="p">=</span> <span class="n">extraPrivateProperties</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="n">t</span> <span class="p">=</span> <span class="n">t</span><span class="p">.</span><span class="n">BaseType</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kd">internal</span> <span class="kd">static</span> <span class="k">readonly</span> <span class="n">ConcurrentDictionary</span><span class="p">&lt;</span><span class="n">Type</span><span class="p">,</span> <span class="n">List</span><span class="p">&lt;</span><span class="n">JsonPropertyInfo</span><span class="p">&gt;?&gt;</span> 
+</span></span><span class="line"><span class="cl">    <span class="n">_types</span> <span class="p">=</span> <span class="p">[];</span>
+</span></span></code></pre></div><p>By manually scanning all the private fields, property setters, and public read-only fields that do not have a matching constructor parameter, I can finally serialize and deserialize them as a json property.</p>
+<p>You can also have a lot of flexibility on things like choosing the name of the fields on the json. If I wanted to make my deserialization more performant, I could just implement matching constructors for that type, if used often enough.</p>
+<p>I also defined a custom <code>SerializeAttribute</code> instead of the default <code>JsonIncludeAttribute</code>, because the analyzer yells at me whenever I add that in private fields. Which is perfectly reasonable, probably.</p>
+<p>My own attribute looked like this:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="na">[AttributeUsage(AttributeTargets.Property | AttributeTargets.Field,
+</span></span></span><span class="line"><span class="cl"><span class="na"> AllowMultiple = false)]</span>
+</span></span><span class="line"><span class="cl"><span class="kd">public</span> <span class="kd">sealed</span> <span class="k">class</span> <span class="nc">SerializeAttribute</span> <span class="p">:</span> <span class="n">Attribute</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="n">SerializeAttribute</span><span class="p">()</span> <span class="p">{</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><p>And we are not done yet! While that implementation worked, Another Fun Thing I learned was that when adding a <code>JsonSerializable</code> for a type, for example, <code>MoveAroundInteraction</code>:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="kd">public</span> <span class="k">readonly</span> <span class="k">struct</span> <span class="nc">MoveAroundInteraction</span> <span class="p">:</span> <span class="n">IInteraction</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="k">readonly</span> <span class="n">ImmutableArray</span><span class="p">&lt;</span><span class="kt">string</span><span class="p">&gt;</span> <span class="n">Positions</span> <span class="p">=</span> <span class="p">[];</span>
+</span></span><span class="line"><span class="cl"><span class="na">
+</span></span></span><span class="line"><span class="cl"><span class="na">    [Serialize]</span>
+</span></span><span class="line"><span class="cl">    <span class="kd">private</span> <span class="k">readonly</span> <span class="n">FloatRange</span> <span class="n">_interval</span> <span class="p">=</span> <span class="k">new</span><span class="p">();</span>
+</span></span></code></pre></div><p>With the following <code>JsonSerializableAttribute</code>:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="na">[JsonSerializable(typeof(MoveAroundInteraction))]</span>
+</span></span><span class="line"><span class="cl"><span class="kd">public</span> <span class="kd">partial</span> <span class="k">class</span> <span class="nc">MurderSourceGenerationContext</span> <span class="p">:</span> <span class="n">JsonSerializerContext</span> <span class="p">{</span> <span class="p">}</span>
+</span></span></code></pre></div><p>System.Text.Json will be smart enough to generate a <code>JsonTypeInfo</code> for both serializing and deserializing <code>MoveAroundInteraction</code> and any of its serializable fields, such as <code>ImmutableArray&lt;string&gt;</code>. However, the source generation <strong>won&rsquo;t pick up any of my private fields</strong>, such as <code>FloatRange</code>, because I never told it that it was a part of the serialization in compilation time, it&rsquo;s all through reflection! Or runtime.</p>
+<p>So that was fun. You will need to manually (or use another source generator, who knows) tell the generator to keep a <code>JsonTypeInfo</code> for you for all the private members in order to successfully deserialize <code>MoveAroundInteraction</code> with its private fields.</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="na">[JsonSerializable(typeof(MoveAroundInteraction))]</span>
+</span></span><span class="line"><span class="cl"><span class="na">[JsonSerializable(typeof(FloatRange))]</span> <span class="c1">// private member is manually added</span>
+</span></span><span class="line"><span class="cl"><span class="kd">public</span> <span class="kd">partial</span> <span class="k">class</span> <span class="nc">MurderSourceGenerationContext</span> <span class="p">:</span> <span class="n">JsonSerializerContext</span> <span class="p">{</span> <span class="p">}</span>
+</span></span></code></pre></div><h3 id="4">4. Making it not explode with hot reload 🔥</h3>
+<p>This is a fun one that I decided to add for a treat! At my resolver implementation, I decided to cache the list of <code>JsonPropertyInfo</code> types so I could avoid calculating that again while going up the inheritance chain:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="kd">internal</span> <span class="kd">static</span> <span class="k">readonly</span> <span class="n">ConcurrentDictionary</span><span class="p">&lt;</span><span class="n">Type</span><span class="p">,</span> <span class="n">List</span><span class="p">&lt;</span><span class="n">JsonPropertyInfo</span><span class="p">&gt;?&gt;</span> 
+</span></span><span class="line"><span class="cl">    <span class="n">_types</span> <span class="p">=</span> <span class="p">[];</span>
+</span></span></code></pre></div><p>&hellip;Until I started noticing that some of my deserialization started blowing up when playing the game from my editor. I didn&rsquo;t know why. Pedro told me that he could only reproduce after applying a change with hot reload&hellip; and I started getting suspicious.</p>
+<p>My theory is that I <em>cannot</em> cache the field getter and setter of the <code>JsonPropertyInfo</code> between hot reload operations. Probably something around &ldquo;hot reload retriggers analyzers&rdquo; or &ldquo;there are metadata changes everywhere&rdquo;. I was able to solve this with a <code>MetadataUpdateHandler</code>:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="cp">#if</span> <span class="n">DEBUG</span>
+</span></span><span class="line"><span class="cl"><span class="na">[assembly: System.Reflection.Metadata.MetadataUpdateHandler(
+</span></span></span><span class="line"><span class="cl"><span class="na">    typeof(Murder.Utilities.Serialization.AfterHotReloadApplied))]</span>
+</span></span><span class="line"><span class="cl"><span class="k">namespace</span> <span class="nn">Murder.Utilities.Serialization</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kd">internal</span> <span class="kd">static</span> <span class="k">class</span> <span class="nc">AfterHotReloadApplied</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="kd">internal</span> <span class="kd">static</span> <span class="k">void</span> <span class="n">ClearCache</span><span class="p">(</span><span class="n">Type</span><span class="p">[]?</span> <span class="n">_</span><span class="p">)</span> <span class="p">{</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="kd">internal</span> <span class="kd">static</span> <span class="k">void</span> <span class="n">UpdateApplication</span><span class="p">(</span><span class="n">Type</span><span class="p">[]?</span> <span class="n">_</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="c1">// This is very interesting, but apparently if we keep the previous cache </span>
+</span></span><span class="line"><span class="cl">        <span class="c1">// prior to hot reload the metadata is no longer valid and we would be </span>
+</span></span><span class="line"><span class="cl">        <span class="c1">// unable to populate the fields with reflection.</span>
+</span></span><span class="line"><span class="cl">        <span class="n">SerializationHelper</span><span class="p">.</span><span class="n">_types</span><span class="p">.</span><span class="n">Clear</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="cp">#endif</span>
+</span></span></code></pre></div><p>And I didn&rsquo;t get these errors again and I could still keep my cache!</p>
+<h3 id="5">5. Serializing weird dictionaries</h3>
+<p>Of course, I also use the weirdest dictionaries in my engine. Stuff like this:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">BlackboardTracker</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>        
+</span></span><span class="line"><span class="cl"><span class="na">    [Serialize]</span>
+</span></span><span class="line"><span class="cl">    <span class="kd">private</span> <span class="k">readonly</span> <span class="n">Dictionary</span>
+</span></span><span class="line"><span class="cl">       <span class="p">&lt;(</span><span class="n">Guid</span> <span class="n">Character</span><span class="p">,</span> <span class="kt">int</span> <span class="n">SituationId</span><span class="p">,</span> <span class="kt">int</span> <span class="n">DialogId</span><span class="p">),</span> <span class="kt">int</span><span class="p">&gt;</span> <span class="n">_dialogCounter</span> <span class="p">=</span> <span class="p">[];</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><p>By default, System.Text.Json only supports string keys for dictionaries, so unless I implement a custom converter for this specific dictionary, I cannot serialize it. However, I did not want to implement a converter for every dictionary with a non-string key&hellip;</p>
+<p>To be fair, this was also a problem in Newtonsoft, where I previously workarounded by:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="na">[JsonArray]</span>
+</span></span><span class="line"><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">ComplexDictionary</span><span class="p">&lt;</span><span class="n">TKey</span><span class="p">,</span> <span class="n">TValue</span><span class="p">&gt;</span> <span class="p">:</span> <span class="n">Dictionary</span><span class="p">&lt;</span><span class="n">TKey</span><span class="p">,</span> <span class="n">TValue</span><span class="p">&gt;</span> 
+</span></span><span class="line"><span class="cl">    <span class="k">where</span> <span class="n">TKey</span> <span class="p">:</span> <span class="n">notnull</span> <span class="p">{</span> <span class="p">}</span>
+</span></span></code></pre></div><p>This effectively allows Newtonsoft to deserialize dictionaries as if they were an array of type KeyAndValuePair. I figured the same solution could also exist in System.Text.Json&hellip;</p>
+<p>This was the closest I got:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="kd">private</span> <span class="kd">static</span> <span class="k">readonly</span> <span class="n">JsonSerializerOptions</span> <span class="n">_options</span> <span class="p">=</span> <span class="k">new</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>        
+</span></span><span class="line"><span class="cl">    <span class="n">Converters</span> <span class="p">=</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="k">new</span> <span class="n">ComplexDictionaryConverter</span><span class="p">&lt;</span>
+</span></span><span class="line"><span class="cl">            <span class="p">(</span><span class="n">System</span><span class="p">.</span><span class="n">Guid</span> <span class="n">Character</span><span class="p">,</span> <span class="n">System</span><span class="p">.</span><span class="n">Int32</span> <span class="n">SituationId</span><span class="p">,</span> 
+</span></span><span class="line"><span class="cl">                <span class="n">System</span><span class="p">.</span><span class="n">Int32</span> <span class="n">DialogId</span><span class="p">),</span> <span class="n">System</span><span class="p">.</span><span class="n">Int32</span><span class="p">&gt;(),</span>
+</span></span><span class="line"><span class="cl">        <span class="k">new</span> <span class="n">ComplexDictionaryConverter</span><span class="p">&lt;</span>
+</span></span><span class="line"><span class="cl">            <span class="n">Murder</span><span class="p">.</span><span class="n">Core</span><span class="p">.</span><span class="n">Dialogs</span><span class="p">.</span><span class="n">DialogItemId</span><span class="p">,</span> <span class="n">Bang</span><span class="p">.</span><span class="n">Components</span><span class="p">.</span><span class="n">IComponent</span><span class="p">&gt;(),</span>
+</span></span><span class="line"><span class="cl">        <span class="c1">// Add converter for all ComplexDictionary that will serialized...</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">};</span>
+</span></span></code></pre></div><p>I was able to reuse <code>ComplexDictionary</code> and share the converter implementation for all these dictionaries. This was my implementation (probably a lot of improvements can be made here):</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="kd">public</span> <span class="kd">sealed</span> <span class="k">class</span> <span class="nc">ComplexDictionaryConverter</span><span class="p">&lt;</span><span class="n">T</span><span class="p">,</span> <span class="n">V</span><span class="p">&gt;</span> <span class="p">:</span> 
+</span></span><span class="line"><span class="cl">    <span class="n">JsonConverter</span><span class="p">&lt;</span><span class="n">ComplexDictionary</span><span class="p">&lt;</span><span class="n">T</span><span class="p">,</span> <span class="n">V</span><span class="p">&gt;&gt;</span> <span class="k">where</span> <span class="n">T</span> <span class="p">:</span> <span class="n">notnull</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="kd">private</span> <span class="kt">bool</span> <span class="n">_initialized</span> <span class="p">=</span> <span class="kc">false</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="kd">private</span> <span class="n">JsonConverter</span><span class="p">&lt;</span><span class="n">T</span><span class="p">&gt;?</span> <span class="n">_keyConverter</span> <span class="p">=</span> <span class="kc">null</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="kd">private</span> <span class="n">JsonConverter</span><span class="p">&lt;</span><span class="n">V</span><span class="p">&gt;?</span> <span class="n">_valueResolver</span> <span class="p">=</span> <span class="kc">null</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">// Write the json.</span>
+</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="kd">override</span> <span class="k">void</span> <span class="n">Write</span><span class="p">(</span><span class="n">Utf8JsonWriter</span> <span class="n">writer</span><span class="p">,</span> 
+</span></span><span class="line"><span class="cl">        <span class="n">ComplexDictionary</span><span class="p">&lt;</span><span class="n">T</span><span class="p">,</span> <span class="n">V</span><span class="p">&gt;</span> <span class="n">dictionary</span><span class="p">,</span> <span class="n">JsonSerializerOptions</span> <span class="n">options</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="n">InitializeArrayResolver</span><span class="p">(</span><span class="n">options</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">_keyConverter</span> <span class="k">is</span> <span class="n">not</span> <span class="n">JsonConverter</span><span class="p">&lt;</span><span class="n">T</span><span class="p">&gt;</span> <span class="n">converterKey</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="k">throw</span> <span class="k">new</span> <span class="n">InvalidOperationException</span><span class="p">(</span><span class="s">$&#34;Unable to serialize 
+</span></span></span><span class="line"><span class="cl"><span class="s">                {typeof(T).Name}. Could not find a valid JsonConverter.&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">_valueResolver</span> <span class="k">is</span> <span class="n">not</span> <span class="n">JsonConverter</span><span class="p">&lt;</span><span class="n">V</span><span class="p">&gt;</span> <span class="n">converterValue</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="k">throw</span> <span class="k">new</span> <span class="n">InvalidOperationException</span><span class="p">(</span><span class="s">$&#34;Unable to serialize 
+</span></span></span><span class="line"><span class="cl"><span class="s">                {typeof(V).Name}. Could not find a valid JsonConverter.&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="n">writer</span><span class="p">.</span><span class="n">WriteStartObject</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="c1">// For every key value pair, effectively serialize it as an array.</span>
+</span></span><span class="line"><span class="cl">        <span class="c1">// Make sure the json is still happy with how it&#39;s formatted.</span>
+</span></span><span class="line"><span class="cl">        <span class="k">foreach</span> <span class="p">((</span><span class="n">T</span> <span class="n">key</span><span class="p">,</span> <span class="n">V</span> <span class="k">value</span><span class="p">)</span> <span class="k">in</span> <span class="n">dictionary</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="n">writer</span><span class="p">.</span><span class="n">WritePropertyName</span><span class="p">(</span><span class="s">&#34;key&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">            <span class="n">converterKey</span><span class="p">.</span><span class="n">Write</span><span class="p">(</span><span class="n">writer</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">options</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">            <span class="n">writer</span><span class="p">.</span><span class="n">WritePropertyName</span><span class="p">(</span><span class="s">&#34;value&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">            <span class="n">converterValue</span><span class="p">.</span><span class="n">Write</span><span class="p">(</span><span class="n">writer</span><span class="p">,</span> <span class="k">value</span><span class="p">,</span> <span class="n">options</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="n">writer</span><span class="p">.</span><span class="n">WriteEndObject</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">// Read a serialized json.</span>
+</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="kd">override</span> <span class="n">ComplexDictionary</span><span class="p">&lt;</span><span class="n">T</span><span class="p">,</span> <span class="n">V</span><span class="p">&gt;?</span> <span class="n">Read</span><span class="p">(</span><span class="k">ref</span> <span class="n">Utf8JsonReader</span> <span class="n">reader</span><span class="p">,</span> 
+</span></span><span class="line"><span class="cl">        <span class="n">Type</span> <span class="n">typeToConvert</span><span class="p">,</span> <span class="n">JsonSerializerOptions</span> <span class="n">options</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="n">InitializeArrayResolver</span><span class="p">(</span><span class="n">options</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">_keyConverter</span> <span class="k">is</span> <span class="n">not</span> <span class="n">JsonConverter</span><span class="p">&lt;</span><span class="n">T</span><span class="p">&gt;</span> <span class="n">converterKey</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="k">throw</span> <span class="k">new</span> <span class="n">InvalidOperationException</span><span class="p">(</span><span class="s">$&#34;Unable to serialize 
+</span></span></span><span class="line"><span class="cl"><span class="s">                {typeof(T).Name}. Could not find a valid JsonConverter.&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">_valueResolver</span> <span class="k">is</span> <span class="n">not</span> <span class="n">JsonConverter</span><span class="p">&lt;</span><span class="n">V</span><span class="p">&gt;</span> <span class="n">converterValue</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="k">throw</span> <span class="k">new</span> <span class="n">InvalidOperationException</span><span class="p">(</span><span class="s">$&#34;Unable to serialize 
+</span></span></span><span class="line"><span class="cl"><span class="s">                {typeof(V).Name}. Could not find a valid JsonConverter.&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="n">ComplexDictionary</span><span class="p">&lt;</span><span class="n">T</span><span class="p">,</span> <span class="n">V</span><span class="p">&gt;</span> <span class="n">result</span> <span class="p">=</span> <span class="p">[];</span>
+</span></span><span class="line"><span class="cl">        <span class="k">while</span> <span class="p">(</span><span class="n">reader</span><span class="p">.</span><span class="n">Read</span><span class="p">())</span> <span class="c1">// {</span>
+</span></span><span class="line"><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="k">if</span> <span class="p">(</span><span class="n">reader</span><span class="p">.</span><span class="n">TokenType</span> <span class="p">==</span> <span class="n">JsonTokenType</span><span class="p">.</span><span class="n">EndObject</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">            <span class="p">{</span>
+</span></span><span class="line"><span class="cl">                <span class="k">break</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">            <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">            <span class="n">reader</span><span class="p">.</span><span class="n">Read</span><span class="p">();</span> <span class="c1">// &#34;key:&#34;</span>
+</span></span><span class="line"><span class="cl">            <span class="n">T</span><span class="p">?</span> <span class="n">key</span> <span class="p">=</span> <span class="n">converterKey</span><span class="p">.</span><span class="n">Read</span><span class="p">(</span><span class="k">ref</span> <span class="n">reader</span><span class="p">,</span> <span class="k">typeof</span><span class="p">(</span><span class="n">T</span><span class="p">),</span> <span class="n">options</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">            <span class="n">reader</span><span class="p">.</span><span class="n">Read</span><span class="p">();</span> <span class="c1">// &#34;}&#34;</span>
+</span></span><span class="line"><span class="cl">            <span class="n">reader</span><span class="p">.</span><span class="n">Read</span><span class="p">();</span> <span class="c1">// &#34;value:&#34;</span>
+</span></span><span class="line"><span class="cl">            <span class="n">V</span><span class="p">?</span> <span class="k">value</span> <span class="p">=</span> <span class="n">converterValue</span><span class="p">.</span><span class="n">Read</span><span class="p">(</span><span class="k">ref</span> <span class="n">reader</span><span class="p">,</span> <span class="k">typeof</span><span class="p">(</span><span class="n">V</span><span class="p">),</span> <span class="n">options</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">            <span class="k">if</span> <span class="p">(</span><span class="n">key</span> <span class="k">is</span> <span class="kc">null</span> <span class="p">||</span> <span class="k">value</span> <span class="k">is</span> <span class="kc">null</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">            <span class="p">{</span>
+</span></span><span class="line"><span class="cl">                <span class="k">throw</span> <span class="k">new</span> <span class="n">JsonException</span><span class="p">(</span>
+</span></span><span class="line"><span class="cl">                    <span class="s">$&#34;Unable to read key or value for {typeToConvert.Name}&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">            <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">            <span class="n">result</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="p">=</span> <span class="k">value</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="k">return</span> <span class="n">result</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">// Cache the converters for these value and keys.</span>
+</span></span><span class="line"><span class="cl">    <span class="kd">private</span> <span class="k">void</span> <span class="n">InitializeArrayResolver</span><span class="p">(</span><span class="n">JsonSerializerOptions</span> <span class="n">options</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="p">(!</span><span class="n">_initialized</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="n">options</span><span class="p">.</span><span class="n">TryGetTypeInfo</span><span class="p">(</span><span class="k">typeof</span><span class="p">(</span><span class="n">T</span><span class="p">),</span> <span class="k">out</span> <span class="n">JsonTypeInfo</span><span class="p">?</span> <span class="n">keyInfo</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">            <span class="n">options</span><span class="p">.</span><span class="n">TryGetTypeInfo</span><span class="p">(</span><span class="k">typeof</span><span class="p">(</span><span class="n">V</span><span class="p">),</span> <span class="k">out</span> <span class="n">JsonTypeInfo</span><span class="p">?</span> <span class="n">valueInfo</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">            <span class="n">_keyConverter</span> <span class="p">=</span> <span class="n">keyInfo</span><span class="p">?.</span><span class="n">Converter</span> <span class="k">as</span> <span class="n">JsonConverter</span><span class="p">&lt;</span><span class="n">T</span><span class="p">&gt;;</span>
+</span></span><span class="line"><span class="cl">            <span class="n">_valueResolver</span> <span class="p">=</span> <span class="n">valueInfo</span><span class="p">?.</span><span class="n">Converter</span> <span class="k">as</span> <span class="n">JsonConverter</span><span class="p">&lt;</span><span class="n">V</span><span class="p">&gt;;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">            <span class="n">_initialized</span> <span class="p">=</span> <span class="kc">true</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><blockquote>
+<p><em>Why not just make the generic converters during runtime?</em></p>
+<p>Again, I need this to work in native AOT. Apparently, it absolutely does not work well to instantiate generic types on the fly in native AOT because of how <a href="https://twitter.com/MStrehovsky/status/1244602445461950470">generic works in native code</a>. Even if you skip trimming your assembly, a generic type that has not existed in compilation will throw an exception if created during runtime.</p>
+</blockquote>
+<p>This worked well enough for me. However, there was another case I stumbled upon while serializing dictionary keys of System.Type. It seems that this can be a serious security vulnerability, which I wasn&rsquo;t aware before. I workarounded it with this implementation, which you can use at your own risk:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">JsonTypeConverter</span> <span class="p">:</span> <span class="n">JsonConverter</span><span class="p">&lt;</span><span class="n">Type</span><span class="p">&gt;</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="kd">override</span> <span class="n">Type</span> <span class="n">Read</span><span class="p">(</span><span class="k">ref</span> <span class="n">Utf8JsonReader</span> <span class="n">reader</span><span class="p">,</span> 
+</span></span><span class="line"><span class="cl">        <span class="n">Type</span> <span class="n">typeToConvert</span><span class="p">,</span> <span class="n">JsonSerializerOptions</span> <span class="n">options</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="kt">string?</span> <span class="n">assemblyQualifiedName</span> <span class="p">=</span> <span class="n">reader</span><span class="p">.</span><span class="n">GetString</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">assemblyQualifiedName</span> <span class="k">is</span> <span class="kc">null</span> <span class="p">||</span> <span class="n">Type</span><span class="p">.</span><span class="n">GetType</span><span class="p">(</span><span class="n">assemblyQualifiedName</span><span class="p">)</span> 
+</span></span><span class="line"><span class="cl">            <span class="k">is</span> <span class="n">not</span> <span class="n">Type</span> <span class="n">t</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="k">throw</span> <span class="k">new</span> <span class="n">NotSupportedException</span><span class="p">(</span><span class="s">&#34;Invalid type for json.&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="k">return</span> <span class="n">t</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="kd">override</span> <span class="n">Type</span> <span class="n">ReadAsPropertyName</span><span class="p">(</span>
+</span></span><span class="line"><span class="cl">        <span class="k">ref</span> <span class="n">Utf8JsonReader</span> <span class="n">reader</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">        <span class="n">Type</span> <span class="n">typeToConvert</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">        <span class="n">JsonSerializerOptions</span> <span class="n">options</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="k">return</span> <span class="n">Read</span><span class="p">(</span><span class="k">ref</span> <span class="n">reader</span><span class="p">,</span> <span class="n">typeToConvert</span><span class="p">,</span> <span class="n">options</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="kd">override</span> <span class="k">void</span> <span class="n">Write</span><span class="p">(</span> 
+</span></span><span class="line"><span class="cl">        <span class="n">Utf8JsonWriter</span> <span class="n">writer</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">        <span class="n">Type</span> <span class="k">value</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">        <span class="n">JsonSerializerOptions</span> <span class="n">options</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="kt">string?</span> <span class="n">assemblyQualifiedName</span> <span class="p">=</span> <span class="k">value</span><span class="p">.</span><span class="n">AssemblyQualifiedName</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="n">writer</span><span class="p">.</span><span class="n">WriteStringValue</span><span class="p">(</span><span class="n">assemblyQualifiedName</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="kd">override</span> <span class="k">void</span> <span class="n">WriteAsPropertyName</span><span class="p">(</span>
+</span></span><span class="line"><span class="cl">        <span class="n">Utf8JsonWriter</span> <span class="n">writer</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl"><span class="na">        [DisallowNull]</span> <span class="n">Type</span> <span class="k">value</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">        <span class="n">JsonSerializerOptions</span> <span class="n">options</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="kt">string?</span> <span class="n">assemblyQualifiedName</span> <span class="p">=</span> <span class="k">value</span><span class="p">.</span><span class="n">AssemblyQualifiedName</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="n">writer</span><span class="p">.</span><span class="n">WritePropertyName</span><span class="p">(</span><span class="n">assemblyQualifiedName</span> <span class="p">??</span> <span class="kt">string</span><span class="p">.</span><span class="n">Empty</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><p>And don&rsquo;t forget to add the converter in the options:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="kd">private</span> <span class="kd">static</span> <span class="k">readonly</span> <span class="n">JsonSerializerOptions</span> <span class="n">_options</span> <span class="p">=</span> <span class="k">new</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>        
+</span></span><span class="line"><span class="cl">    <span class="n">Converters</span> <span class="p">=</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="k">new</span> <span class="n">JsonTypeConverter</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">};</span>
+</span></span></code></pre></div><h3 id="6">6. Source generating from my source generated code</h3>
+<p>Now, I was finally at a place where I was happy with the code and could see myself porting it to my engine. There was just one problem: I needed this to scale. I want to write something and forget that serialization exists as much as I can.</p>
+<p>Since System.Text.Json source generates everything, I thought I could also source generate the code that will be source generated by System.Text.Json.</p>
+<p>As I&rsquo;m very used to reflection but not so much with source generation, it was time to learn. I made a simple source generator that simply defined the following component as serializable:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="na">[JsonSerializable(typeof(PositionComponent))]</span>
+</span></span><span class="line"><span class="cl"><span class="kd">public</span> <span class="kd">partial</span> <span class="k">class</span> <span class="nc">MurderSourceGenerationContext</span> <span class="p">:</span> <span class="n">JsonSerializerContext</span> <span class="p">{</span> <span class="p">}</span>
+</span></span></code></pre></div><p>I decided to make a quick test and deserialize a <code>PositionComponent</code> to see how it worked out and&hellip; nothing. Nothing at all!</p>
+<p>As I would soon learn, <strong>C# source generators do not generate source from generated source</strong>. You can read it yourself (and thumbs up the issue, who knows?) <a href="https://github.com/dotnet/roslyn/issues/57239">here</a>.</p>
+<p>Look, this is fair, I get it, but I still needed it to be done. I was close to hitting rock bottom here - I got everything working and in place, and I found yet another blocker. <em>&ldquo;I gotta keep going&rdquo;</em>, I thought to myself. <em>&ldquo;Maybe I can copy the generated code from the binary and ship in source, and then I only need to compile the project twice&hellip;&rdquo;</em>. It was all unmanageable and risky, which I prefer to avoid as much as I can.</p>
+<p>After reading a lot of posts of people saying <em>&ldquo;This is a bad idea and you should not do that&rdquo;</em> and another half of people saying <em>&ldquo;Yeaaaah, BUT&rdquo;</em>, I finally found a beautiful angel who brought me this idea:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="kd">public</span> <span class="k">void</span> <span class="n">Initialize</span><span class="p">(</span><span class="n">IncrementalGeneratorInitializationContext</span> <span class="n">context</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="kt">var</span> <span class="n">structs</span> <span class="p">=</span> <span class="n">context</span><span class="p">.</span><span class="n">PotentialStructs</span><span class="p">().</span><span class="n">Collect</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">    <span class="kt">var</span> <span class="n">classes</span> <span class="p">=</span> <span class="n">context</span><span class="p">.</span><span class="n">PotentialClasses</span><span class="p">().</span><span class="n">Collect</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="kt">var</span> <span class="n">compilation</span> <span class="p">=</span> <span class="n">structs</span>
+</span></span><span class="line"><span class="cl">        <span class="p">.</span><span class="n">Combine</span><span class="p">(</span><span class="n">classes</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">        <span class="p">.</span><span class="n">Combine</span><span class="p">(</span><span class="n">context</span><span class="p">.</span><span class="n">CompilationProvider</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">context</span><span class="p">.</span><span class="n">RegisterSourceOutput</span><span class="p">(</span>
+</span></span><span class="line"><span class="cl">        <span class="n">compilation</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">        <span class="n">EmitSource</span>
+</span></span><span class="line"><span class="cl">    <span class="p">);</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kd">private</span> <span class="k">void</span> <span class="n">EmitSource</span><span class="p">(</span><span class="n">SourceProductionContext</span> <span class="n">context</span><span class="p">,</span> 
+</span></span><span class="line"><span class="cl">    <span class="p">(((</span><span class="n">ImmutableArray</span><span class="p">&lt;</span><span class="n">TypeDeclarationSyntax</span><span class="p">&gt;,</span> 
+</span></span><span class="line"><span class="cl">       <span class="n">ImmutableArray</span><span class="p">&lt;</span><span class="n">ClassDeclarationSyntax</span><span class="p">&gt;),</span> <span class="n">Compilation</span> <span class="n">w</span><span class="p">))</span> <span class="n">input</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="c1">// actually generate the source here on whatever metadata types you collected.</span>
+</span></span><span class="line"><span class="cl">    
+</span></span><span class="line"><span class="cl">    <span class="n">SourceWriter</span> <span class="n">contextWriter</span> <span class="p">=</span> <span class="n">Templates</span><span class="p">.</span><span class="n">GenerateContext</span><span class="p">(</span><span class="n">metadata</span><span class="p">,</span> <span class="n">projectName</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="n">SourceText</span> <span class="n">contextSourceText</span> <span class="p">=</span> <span class="n">contextWriter</span><span class="p">.</span><span class="n">ToSourceText</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">    <span class="n">context</span><span class="p">.</span><span class="n">AddSource</span><span class="p">(</span><span class="n">contextWriter</span><span class="p">.</span><span class="n">Filename</span><span class="p">,</span> <span class="n">contextSourceText</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">SourceWriter</span> <span class="n">optionsWriter</span> <span class="p">=</span> <span class="n">Templates</span><span class="p">.</span><span class="n">GenerateOptions</span><span class="p">(</span><span class="n">metadata</span><span class="p">,</span> <span class="n">projectName</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="n">SourceText</span> <span class="n">optionsSourceText</span> <span class="p">=</span> <span class="n">optionsWriter</span><span class="p">.</span><span class="n">ToSourceText</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">    <span class="n">context</span><span class="p">.</span><span class="n">AddSource</span><span class="p">(</span><span class="n">optionsWriter</span><span class="p">.</span><span class="n">Filename</span><span class="p">,</span> <span class="n">optionsSourceText</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    
+</span></span><span class="line"><span class="cl">    <span class="n">RunIllegalSecondSourceGenerator</span><span class="p">(</span>
+</span></span><span class="line"><span class="cl">        <span class="n">context</span><span class="p">,</span> <span class="n">compilation</span><span class="p">,</span> <span class="n">contextSourceText</span><span class="p">,</span> <span class="n">optionsSourceText</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><p>Now, you can say, <em>&ldquo;What do you mean with <code>RunIllegalSecondSourceGenerator</code>?&rdquo;</em>, which I reply with: <em>&ldquo;heheheheheh&rdquo;</em>.</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="kd">private</span> <span class="kd">static</span> <span class="k">void</span> <span class="n">RunIllegalSecondSourceGenerator</span><span class="p">(</span>
+</span></span><span class="line"><span class="cl">    <span class="n">SourceProductionContext</span> <span class="n">context</span><span class="p">,</span> <span class="n">Compilation</span> <span class="n">compilation</span><span class="p">,</span> 
+</span></span><span class="line"><span class="cl">    <span class="k">params</span> <span class="n">SourceText</span><span class="p">[]</span> <span class="n">sources</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="n">ParseOptions</span> <span class="n">options</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="k">if</span> <span class="p">(</span><span class="n">compilation</span> <span class="k">is</span> <span class="n">CSharpCompilation</span> <span class="n">csharpCompilation</span> <span class="p">&amp;&amp;</span> 
+</span></span><span class="line"><span class="cl">        <span class="n">csharpCompilation</span><span class="p">.</span><span class="n">SyntaxTrees</span><span class="p">.</span><span class="n">Length</span> <span class="p">&gt;</span> <span class="m">0</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="n">options</span> <span class="p">=</span> <span class="n">csharpCompilation</span><span class="p">.</span><span class="n">SyntaxTrees</span><span class="p">[</span><span class="m">0</span><span class="p">].</span><span class="n">Options</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="k">else</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="n">options</span> <span class="p">=</span> <span class="n">CSharpParseOptions</span><span class="p">.</span><span class="n">Default</span><span class="p">.</span><span class="n">WithLanguageVersion</span><span class="p">(</span>
+</span></span><span class="line"><span class="cl">            <span class="n">LanguageVersion</span><span class="p">.</span><span class="n">Latest</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">// Add all sources to our compilation.</span>
+</span></span><span class="line"><span class="cl">    <span class="k">foreach</span> <span class="p">(</span><span class="n">SourceText</span> <span class="n">source</span> <span class="k">in</span> <span class="n">sources</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="n">SyntaxTree</span> <span class="n">syntaxTree</span> <span class="p">=</span> <span class="n">SyntaxFactory</span><span class="p">.</span><span class="n">ParseSyntaxTree</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">options</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">        <span class="n">compilation</span> <span class="p">=</span> <span class="n">compilation</span><span class="p">.</span><span class="n">AddSyntaxTrees</span><span class="p">(</span><span class="n">syntaxTree</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">Assembly</span><span class="p">?</span> <span class="n">a</span> <span class="p">=</span> <span class="n">AppDomain</span><span class="p">.</span><span class="n">CurrentDomain</span><span class="p">.</span><span class="n">GetAssemblies</span><span class="p">().</span><span class="n">FirstOrDefault</span><span class="p">(</span>
+</span></span><span class="line"><span class="cl">        <span class="n">a</span> <span class="p">=&gt;</span> <span class="n">a</span><span class="p">.</span><span class="n">FullName</span><span class="p">.</span><span class="n">Contains</span><span class="p">(</span><span class="s">&#34;System.Text.Json.SourceGeneration&#34;</span><span class="p">));</span>
+</span></span><span class="line"><span class="cl">    <span class="n">Type</span><span class="p">?</span> <span class="n">textJsonForbiddenImporter</span> <span class="p">=</span> <span class="n">a</span><span class="p">?.</span><span class="n">GetType</span><span class="p">(</span>
+</span></span><span class="line"><span class="cl">        <span class="s">&#34;System.Text.Json.SourceGeneration.JsonSourceGenerator&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">if</span> <span class="p">(</span><span class="n">textJsonForbiddenImporter</span> <span class="k">is</span> <span class="kc">null</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="n">Debug</span><span class="p">.</span><span class="n">Fail</span><span class="p">(</span><span class="s">&#34;Unable to find System.Text.Json generator?&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">        <span class="k">return</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">// See declaration of type at</span>
+</span></span><span class="line"><span class="cl">    <span class="c1">// https://github.com/dotnet/runtime/blob/c5bead63f8386f716b8ddd909c93086b3546efed/src/libraries/System.Text.Json/gen/JsonSourceGenerator.Roslyn4.0.cs</span>
+</span></span><span class="line"><span class="cl">    <span class="n">ISourceGenerator</span> <span class="n">jsonGenerator</span> <span class="p">=</span>
+</span></span><span class="line"><span class="cl">        <span class="p">((</span><span class="n">IIncrementalGenerator</span><span class="p">)</span><span class="n">Activator</span>
+</span></span><span class="line"><span class="cl">            <span class="p">.</span><span class="n">CreateInstance</span><span class="p">(</span><span class="n">textJsonForbiddenImporter</span><span class="p">)).</span><span class="n">AsSourceGenerator</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">GeneratorDriver</span> <span class="n">driver</span> <span class="p">=</span> <span class="n">CSharpGeneratorDriver</span><span class="p">.</span><span class="n">Create</span><span class="p">(</span><span class="n">jsonGenerator</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="n">driver</span> <span class="p">=</span> <span class="n">driver</span><span class="p">.</span><span class="n">RunGenerators</span><span class="p">(</span><span class="n">compilation</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">GeneratorDriverRunResult</span> <span class="n">driverResult</span> <span class="p">=</span> <span class="n">driver</span><span class="p">.</span><span class="n">GetRunResult</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">    <span class="k">foreach</span> <span class="p">(</span><span class="n">GeneratorRunResult</span> <span class="n">result</span> <span class="k">in</span> <span class="n">driverResult</span><span class="p">.</span><span class="n">Results</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="k">foreach</span> <span class="p">(</span><span class="n">GeneratedSourceResult</span> <span class="n">source</span> <span class="k">in</span> <span class="n">result</span><span class="p">.</span><span class="n">GeneratedSources</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="n">context</span><span class="p">.</span><span class="n">AddSource</span><span class="p">(</span><span class="s">&#34;__Custom&#34;</span> <span class="p">+</span> <span class="n">source</span><span class="p">.</span><span class="n">HintName</span><span class="p">,</span> <span class="n">source</span><span class="p">.</span><span class="n">SourceText</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><p>By instantiating the System.Text.Json generator myself, I can basically force it to run with my generated source by manually adding them to the syntax tree! I probably don&rsquo;t have to mention this, but this relies on Roslyn implementation details and is obviously prone to be broken upon updating the .NET version. But it works!</p>
+<h3 id="7">7. Use metadata from a parent assembly on the source generator</h3>
+<p>Once again, I found myself in trouble. While I got this working and I was already running it with my engine project (<code>Murder.dll</code>), I now needed this to run with <code>Game.dll</code>. This means that I needed to define the json options there, as well.</p>
+<center> 
+    <img width="250" src="/images/serialization/ride-ends.jpg" /> <br>
+    <i>Me, probably, at this point.</i>
+    <br><br>
+</center>
+<p>As I very quickly learned, source generators <strong>do not have compilation information of parent assemblies</strong>. Which, again, is understandable. You can, however, access the dependent assemblies metadata&hellip; except that <strong>you cannot access private fields</strong>.</p>
+<p>As you remember (or not), I needed to manually collect all private fields of my serializable types, so this is pretty important to me. At this point, I could either:</p>
+<ul>
+<li>Define the json options type array in the parent assembly and reference that.</li>
+<li>Define common properties that would be automatically imported by children assemblies (in a text file?).</li>
+<li>Expose the type information somewhere&hellip;??</li>
+</ul>
+<p>In the end, all I needed was simply to answer the following question: <em>&ldquo;What are the serializable types in this assembly?&rdquo;</em>. So I just had to make this information publicly available as metadata.</p>
+<p>Well, as referencing other <code>JsonSerializerOptions</code> turned out to be tricky, I realized was defining a <code>SourceGenerationContext</code> for that assembly. I could just manually get all the <code>JsonSerializableAttribute</code> for that context and use the types defined there.</p>
+<p>The code starts getting more verbose, but I did something more or less like this:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="kd">private</span> <span class="k">void</span> <span class="n">PopulateFromParentAssembly</span><span class="p">(</span>
+</span></span><span class="line"><span class="cl">    <span class="n">MurderTypeSymbols</span> <span class="n">symbols</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="k">if</span> <span class="p">(</span><span class="n">ParentContext</span> <span class="k">is</span> <span class="kc">null</span> <span class="p">||</span> <span class="n">Mode</span> <span class="k">is</span> <span class="n">not</span> <span class="n">ScanMode</span><span class="p">.</span><span class="n">GenerateOptions</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="k">return</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">List</span><span class="p">&lt;</span><span class="n">INamedTypeSymbol</span><span class="p">&gt;</span> <span class="n">serializableTypesFromParent</span> <span class="p">=</span>
+</span></span><span class="line"><span class="cl">        <span class="n">_referencedAssemblyTypeFetcher</span><span class="p">.</span>
+</span></span><span class="line"><span class="cl">            <span class="n">FindAllDeclaredSerializableAttributeTypes</span><span class="p">(</span><span class="n">symbols</span><span class="p">,</span> <span class="n">ParentContext</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">// Process the returned serializableTypesFromParent:</span>
+</span></span><span class="line"><span class="cl">    <span class="c1">//  - Track all polymorphic parent and derived types</span>
+</span></span><span class="line"><span class="cl">    <span class="c1">//  - Track complex dictionaries converters</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kd">internal</span> <span class="n">List</span><span class="p">&lt;</span><span class="n">INamedTypeSymbol</span><span class="p">&gt;</span> <span class="n">FindAllDeclaredSerializableAttributeTypes</span><span class="p">(</span>
+</span></span><span class="line"><span class="cl">    <span class="n">MurderTypeSymbols</span> <span class="n">knownSymbols</span><span class="p">,</span> 
+</span></span><span class="line"><span class="cl">    <span class="n">INamedTypeSymbol</span> <span class="n">contextType</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="n">List</span><span class="p">&lt;</span><span class="n">INamedTypeSymbol</span><span class="p">&gt;</span> <span class="n">serializableTypesFromParent</span> <span class="p">=</span> <span class="p">[];</span>
+</span></span><span class="line"><span class="cl">    <span class="k">foreach</span> <span class="p">(</span><span class="n">AttributeData</span> <span class="n">attribute</span> <span class="k">in</span> <span class="n">contextType</span><span class="p">.</span><span class="n">GetAttributes</span><span class="p">())</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">attribute</span><span class="p">.</span><span class="n">AttributeClass</span> <span class="k">is</span> <span class="n">not</span> <span class="n">INamedTypeSymbol</span> <span class="n">t</span> <span class="p">||</span> 
+</span></span><span class="line"><span class="cl">            <span class="p">!</span><span class="n">t</span><span class="p">.</span><span class="n">Equals</span><span class="p">(</span><span class="n">knownSymbols</span><span class="p">.</span><span class="n">JsonSerializableAttribute</span><span class="p">,</span> 
+</span></span><span class="line"><span class="cl">                <span class="n">SymbolEqualityComparer</span><span class="p">.</span><span class="n">Default</span><span class="p">))</span>
+</span></span><span class="line"><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="k">continue</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="k">foreach</span> <span class="p">(</span><span class="n">TypedConstant</span> <span class="n">arg</span> <span class="k">in</span> <span class="n">attribute</span><span class="p">.</span><span class="n">ConstructorArguments</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="kt">object?</span> <span class="n">v</span> <span class="p">=</span> <span class="n">arg</span><span class="p">.</span><span class="n">Value</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">            <span class="k">if</span> <span class="p">(</span><span class="n">v</span> <span class="k">is</span> <span class="n">INamedTypeSymbol</span> <span class="n">s</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">            <span class="p">{</span>
+</span></span><span class="line"><span class="cl">                <span class="n">serializableTypesFromParent</span><span class="p">.</span><span class="n">Add</span><span class="p">(</span><span class="n">s</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">            <span class="p">}</span>
+</span></span><span class="line"><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">return</span> <span class="n">serializableTypesFromParent</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><p>I can pass the parent assemblies names to be scanned by declaring the assembly name as a <code>msbuild</code> property:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-xml" data-lang="xml"><span class="line"><span class="cl"><span class="nt">&lt;PropertyGroup&gt;</span>
+</span></span><span class="line"><span class="cl">  <span class="nt">&lt;GeneratorParentAssembly&gt;</span>Murder<span class="nt">&lt;/GeneratorParentAssembly&gt;</span>
+</span></span><span class="line"><span class="cl"><span class="nt">&lt;/PropertyGroup&gt;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="nt">&lt;ItemGroup&gt;</span>
+</span></span><span class="line"><span class="cl">  <span class="nt">&lt;CompilerVisibleProperty</span> <span class="na">Include=</span><span class="s">&#34;GeneratorParentAssembly&#34;</span> <span class="nt">/&gt;</span>
+</span></span><span class="line"><span class="cl"><span class="nt">&lt;/ItemGroup&gt;</span>
+</span></span></code></pre></div><p>And fetching it later at the <code>Initialize</code> code:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="kd">public</span> <span class="k">void</span> <span class="n">Initialize</span><span class="p">(</span><span class="n">IncrementalGeneratorInitializationContext</span> <span class="n">context</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>   
+</span></span><span class="line"><span class="cl">    <span class="c1">// ...</span>
+</span></span><span class="line"><span class="cl">    
+</span></span><span class="line"><span class="cl">    <span class="kt">var</span> <span class="n">parentAssemblyName</span> <span class="p">=</span> <span class="n">context</span><span class="p">.</span><span class="n">AnalyzerConfigOptionsProvider</span><span class="p">.</span><span class="n">Select</span><span class="p">(</span>
+</span></span><span class="line"><span class="cl">        <span class="p">(</span><span class="n">options</span><span class="p">,</span> <span class="n">_</span><span class="p">)</span> <span class="p">=&gt;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="c1">// Optional &lt;GeneratorParentAssembly&gt;Name&lt;/GeneratorParentAssembly&gt; </span>
+</span></span><span class="line"><span class="cl">        <span class="c1">// property for the parent assembly which will be pulled the </span>
+</span></span><span class="line"><span class="cl">        <span class="c1">// serialization types.</span>
+</span></span><span class="line"><span class="cl">        <span class="n">options</span><span class="p">.</span><span class="n">GlobalOptions</span><span class="p">.</span><span class="n">TryGetValue</span><span class="p">(</span><span class="n">ParentAssemblyMsBuildProperty</span><span class="p">,</span> 
+</span></span><span class="line"><span class="cl">            <span class="k">out</span> <span class="kt">string?</span> <span class="k">value</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">        <span class="k">return</span> <span class="k">value</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">});</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="kt">var</span> <span class="n">compilation</span> <span class="p">=</span> <span class="n">structs</span>
+</span></span><span class="line"><span class="cl">        <span class="p">.</span><span class="n">Combine</span><span class="p">(</span><span class="n">classes</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">        <span class="p">.</span><span class="n">Combine</span><span class="p">(</span><span class="n">context</span><span class="p">.</span><span class="n">CompilationProvider</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">        <span class="p">.</span><span class="n">Combine</span><span class="p">(</span><span class="n">parentAssemblyName</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">// ...</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><p>Joining the existing contexts was also easy since I already had the parent assembly name. I just needed to generate the following code:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="kd">public</span> <span class="kd">static</span> <span class="k">readonly</span> <span class="n">JsonSerializerOptions</span> <span class="n">Options</span> <span class="p">=</span> <span class="k">new</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="n">TypeInfoResolver</span> <span class="p">=</span> <span class="n">JsonTypeInfoResolver</span><span class="p">.</span><span class="n">Combine</span><span class="p">(</span>
+</span></span><span class="line"><span class="cl">        <span class="n">MurderSourceGenerationContext</span><span class="p">.</span><span class="n">Default</span><span class="p">,</span> 
+</span></span><span class="line"><span class="cl">        <span class="n">MyGameSourceGenerationContext</span><span class="p">.</span><span class="n">Default</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">            <span class="p">.</span><span class="n">WithModifiers</span><span class="p">(</span>
+</span></span><span class="line"><span class="cl">                <span class="c1">// ... rest of modifiers code</span>
+</span></span></code></pre></div><h3 id="8">8. Choosing which types should be serialized</h3>
+<p>Finally, we reached the final part of the code! This is where I actually decide which types will be picked up for serialization.</p>
+<blockquote>
+<p>Interestingly, I did end up liking this approach more than Newtonsoft, even if it&rsquo;s more verbose and limiting.</p>
+<p>In Newtonsoft, I would always serialize <del><em>anything</em></del> and figure it out as I go. While reducing friction is important to me, I felt much more organized knowing exactly which types are subjected to serialization.</p>
+</blockquote>
+<p>After a lot of trial and error, these are the types that I was happy scanning:</p>
+<ol>
+<li>All my game assets (similar to prefabs in Unity)</li>
+<li>All components, messages, interactions and state machines (for my ECS data)</li>
+<li>All types with the <code>[Serializable]</code> attribute</li>
+<li>Any field types that own an abstract type</li>
+<li>All private field types (recursively) for any of the types above that are defined in my assembly</li>
+</ol>
+<p>Especially for 1, 3 and 4, I need to make sure that all polymorphism information is declared in my options.</p>
+<p>At this point, I&rsquo;d say it&rsquo;s probably easier to <a href="https://github.com/isadorasophia/murder/blob/055558b8b9566fdc666b6cd32c52f5b518df3d69/src/Murder.Serializer/Metadata/MetadataFetcher.cs">look at the complete code directly</a>.</p>
+<h3 id="9">9. Verifying if it works flawlessly!</h3>
+<p>Now, I do pride myself on my refactoring abilities, so I couldn&rsquo;t just make this change and leave a flakey serialization for my game. The way I figured it out was by making sure that I was not <strong>losing any information whatsoever for all my data</strong>. I achieved this with the following code:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="kd">public</span> <span class="kd">static</span> <span class="kt">string</span> <span class="n">SaveSerialized</span><span class="p">&lt;</span><span class="n">T</span><span class="p">&gt;(</span><span class="n">T</span> <span class="k">value</span><span class="p">,</span> <span class="kt">string</span> <span class="n">path</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="c1">// First, save with newtonsoft, just like before.</span>
+</span></span><span class="line"><span class="cl">    <span class="kt">string</span> <span class="n">json</span> <span class="p">=</span> <span class="n">JsonConvert</span><span class="p">.</span><span class="n">SerializeObject</span><span class="p">(</span><span class="k">value</span><span class="p">,</span> <span class="n">_myNewtonsoftSettings</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="n">SaveText</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">json</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">// Now, serialize with System.Text.Json with my generated options</span>
+</span></span><span class="line"><span class="cl">    <span class="kt">string</span> <span class="n">otherJson</span> <span class="p">=</span> <span class="n">System</span><span class="p">.</span><span class="n">Text</span><span class="p">.</span><span class="n">Json</span><span class="p">.</span><span class="n">JsonSerializer</span><span class="p">.</span><span class="n">Serialize</span><span class="p">(</span>
+</span></span><span class="line"><span class="cl">        <span class="k">value</span><span class="p">,</span> <span class="n">Game</span><span class="p">.</span><span class="n">Data</span><span class="p">.</span><span class="n">SerializationOptions</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">// ...and deserialize the same object with System.Text.Json!</span>
+</span></span><span class="line"><span class="cl">    <span class="n">T</span><span class="p">?</span> <span class="n">deserializedJson</span> <span class="p">=</span> <span class="k">default</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="k">try</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="n">deserializedJson</span> <span class="p">=</span> <span class="n">System</span><span class="p">.</span><span class="n">Text</span><span class="p">.</span><span class="n">Json</span><span class="p">.</span><span class="n">JsonSerializer</span><span class="p">.</span><span class="n">Deserialize</span><span class="p">&lt;</span><span class="n">T</span><span class="p">&gt;(</span>
+</span></span><span class="line"><span class="cl">            <span class="n">otherJson</span><span class="p">,</span> <span class="n">Game</span><span class="p">.</span><span class="n">Data</span><span class="p">.</span><span class="n">SerializationOptions</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="k">catch</span> <span class="p">{</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">if</span> <span class="p">(</span><span class="n">deserializedJson</span> <span class="k">is</span> <span class="kc">null</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">       <span class="n">Debugger</span><span class="p">.</span><span class="n">Break</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="kt">string</span> <span class="n">deserializedFromSerialized</span> <span class="p">=</span> <span class="kt">string</span><span class="p">.</span><span class="n">Empty</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">try</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="c1">// Serialize *again* but, this time, the object retrieved with </span>
+</span></span><span class="line"><span class="cl">        <span class="c1">// System.Text.Json with Newtonsoft</span>
+</span></span><span class="line"><span class="cl">        <span class="n">deserializedFromSerialized</span> <span class="p">=</span> <span class="n">JsonConvert</span><span class="p">.</span><span class="n">SerializeObject</span><span class="p">(</span>
+</span></span><span class="line"><span class="cl">            <span class="n">deserializedJson</span><span class="p">,</span> <span class="n">_myNewtonsoftSettings</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="k">catch</span> <span class="p">{</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">// Here&#39;s the &#34;smart&#34; part, I will compare both strings </span>
+</span></span><span class="line"><span class="cl">    <span class="c1">// and make sure they match!</span>
+</span></span><span class="line"><span class="cl">    <span class="k">if</span> <span class="p">(!</span><span class="kt">string</span><span class="p">.</span><span class="n">Equals</span><span class="p">(</span><span class="n">json</span><span class="p">,</span> <span class="n">deserializedFromSerialized</span><span class="p">))</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">       <span class="n">Debugger</span><span class="p">.</span><span class="n">Break</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    
+</span></span><span class="line"><span class="cl">    <span class="c1">// Save the new json for the future...</span>
+</span></span><span class="line"><span class="cl">    <span class="kt">string</span> <span class="n">relativePath</span> <span class="p">=</span> <span class="n">Path</span><span class="p">.</span><span class="n">GetRelativePath</span><span class="p">(</span>
+</span></span><span class="line"><span class="cl">        <span class="n">relativeTo</span><span class="p">:</span> <span class="s">&#34;D:\\MyRootDirectory&#34;</span><span class="p">,</span> <span class="n">path</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="kt">string</span> <span class="n">newPath</span> <span class="p">=</span> <span class="n">Path</span><span class="p">.</span><span class="n">Join</span><span class="p">(</span><span class="s">&#34;D:\\MyTempDirectory&#34;</span><span class="p">,</span> <span class="n">relativePath</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">SaveText</span><span class="p">(</span><span class="n">newPath</span><span class="p">,</span> <span class="n">otherJson</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">return</span> <span class="n">json</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><p>This was <strong><em>very useful</em></strong> for tracking all edge cases and implementing them one by one.</p>
+<p>After being able to save <em>all</em> my assets without any warnings, I knew I was confidently ready to push the button!</p>
+<center> 
+    <img width="250" src="/images/serialization/soma2.jpg" /> <br>
+    <i>How I sleep knowing that I source generate all my serialization.</i> 
+</center>
+<h2 id="the-end">The end&hellip;??</h2>
+<p>I was very happy to finish this whole thing (even this blog post ended up being more of an adventure than I thought @_@). There are tons of things that I would like to pursue next, probably in the (very) near future&hellip;</p>
+<ul>
+<li>Provide diagnostic warnings with best practices for serializable types.</li>
+<li>Figure out an easy way to split between &ldquo;compressed&rdquo; (published) and human-readable (git) json files.</li>
+<li>Improve error handling for deserialization errors.</li>
+</ul>
+<p>My initial goal was to make sure my game could work well with native AOT, which I was able to accomplish after changing my serialization. I didn&rsquo;t see any noticeable huge jumps in performance (&hellip;or performance regressions), at least nothing worth sharing. I&rsquo;d even say that caching and parallelization went 80% of the way as far as performance went for me while working on this, but that&rsquo;s probably another blog post by itself&hellip;</p>
+<p>Anyway, I hope this helped you in one way or another! You can see the full source code in my <a href="https://github.com/isadorasophia/murder">engine</a>, <a href="https://github.com/isadorasophia/murder/tree/055558b8b9566fdc666b6cd32c52f5b518df3d69/src/Murder.Serializer">all of the code generator source code</a> or even see it in practice with my <a href="https://github.com/isadorasophia/hellomurder/">Hello World game</a>.</p>
+    </div>
+    <footer class="content__footer"></footer>
+
+            </section>
+
+            <section class="page__aside">
+                <div class="aside__about">
+<div class="aside__about">
+    
+<h1 class="about__title"></h1>
+<p class="about__description"><img src="/images/html/me.png" alt=""></p>
+</div>
+
+
+<ul class="aside__social-links">
+    
+    <li>
+        <div class="social_icon_container">
+            <a href="https://mastodon.gamedev.place/@isadora" rel="me" aria-label="mastodon" title="mastodon"><img src="/images/html/mastodon.png" class="social_icon"><img src="/images/html/hovered.png" class="social_icon_hovered"></a>&nbsp;
+        </div>
+    </li>
+    
+    <li>
+        <div class="social_icon_container">
+            <a href="https://bsky.app/profile/isadora.codes" rel="me" aria-label="bsky" title="bsky"><img src="/images/html/bsky.png" class="social_icon"><img src="/images/html/hovered.png" class="social_icon_hovered"></a>&nbsp;
+        </div>
+    </li>
+    
+    <li>
+        <div class="social_icon_container">
+            <a href="mailto:isadorasophiagr@gmail.com" rel="me" aria-label="email" title="email"><img src="/images/html/email.png" class="social_icon"><img src="/images/html/hovered.png" class="social_icon_hovered"></a>&nbsp;
+        </div>
+    </li>
+    
+    <li>
+        <div class="social_icon_container">
+            <a href="https://github.com/isadorasophia" rel="me" aria-label="github" title="github"><img src="/images/html/github.png" class="social_icon"><img src="/images/html/hovered.png" class="social_icon_hovered"></a>&nbsp;
+        </div>
+    </li>
+    
+</ul>
+</div>
+                <hr>
+                <div class="aside__content">
+    <p>Sure it can&#39;t be hard to serialize all your data structures...</p>
+    
+        <p>
+            By Isadora, 
+            2024-04-16
+        </p>
+    
+
+                </div>
+            </section>
+
+            <footer class="page__footer"><p>
+    
+    
+    
+    
+    
+      
+    
+      
+    
+      
+    
+      
+    
+      
+    
+</p>
+<br /><br />
+<p class="copyright">🍌 2025</p>
+<p class="advertisement">powered by <a href="https://gohugo.io/">hugo</a> and <a href="https://github.com/joeroe/risotto">risotto</a>.</p>
+</footer>
+
+        </div>
+    </body>
+
+</html>

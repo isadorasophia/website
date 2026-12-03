@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Talk on isadora</title>
+		<link>/tags/talk/</link>
+		<description>Recent content in Talk on isadora</description>
+		<generator>Hugo</generator>
+		<language>en</language>
+		
+		
+		
+			<copyright>🍌 2025</copyright>
+		
+		
+			<lastBuildDate>Wed, 19 Mar 2025 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="/tags/talk/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>GDC - Making Delightful Tools for Sustainable Small-Team Development</title>
+				<link>/post/gdc-talk-tools/</link>
+				<pubDate>Wed, 19 Mar 2025 00:00:00 +0000</pubDate>
+				<guid>/post/gdc-talk-tools/</guid>
+				<description>&lt;p&gt;My first time as a GDC speaker on ways you can build sustainable tools!&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Full Indie Summit - OOP is Overrated: Ways You Can Build Modular Code</title>
+				<link>/post/oop-overrated/</link>
+				<pubDate>Fri, 13 Sep 2024 00:00:00 +0000</pubDate>
+				<guid>/post/oop-overrated/</guid>
+				<description>&lt;p&gt;A short talk on ways to build modular code, regardless of the language.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>BUS Game Devs - 9 Secrets for a Future-Proof Game Engine</title>
+				<link>/post/tips-future-proof-engine/</link>
+				<pubDate>Wed, 21 Aug 2024 00:00:00 +0000</pubDate>
+				<guid>/post/tips-future-proof-engine/</guid>
+				<description>&lt;p&gt;Nine things that helped me while making &lt;a href=&#34;https://github.com/isadorasophia/murder&#34;&gt;Murder Engine&lt;/a&gt; and why tools are pretty cool.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Pure Virtual C&#43;&#43; - Debugger Showcase</title>
+				<link>/post/virtualcpp/</link>
+				<pubDate>Thu, 01 Jun 2023 00:00:00 +0000</pubDate>
+				<guid>/post/virtualcpp/</guid>
+				<description>&lt;p&gt;I was invited to record a couple of demos for Microsoft Pure Virtual C++ conference.&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

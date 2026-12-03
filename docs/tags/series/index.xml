@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Series on isadora</title>
+		<link>/tags/series/</link>
+		<description>Recent content in Series on isadora</description>
+		<generator>Hugo</generator>
+		<language>en</language>
+		
+		
+		
+			<copyright>🍌 2025</copyright>
+		
+		
+			<lastBuildDate>Thu, 10 Jun 2021 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="/tags/series/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Visual Studio Toolbox - Why is async hard to debug?</title>
+				<link>/post/async-debug/</link>
+				<pubDate>Thu, 10 Jun 2021 00:00:00 +0000</pubDate>
+				<guid>/post/async-debug/</guid>
+				<description>&lt;p&gt;Series of videos explaining about async debugging in C#.&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

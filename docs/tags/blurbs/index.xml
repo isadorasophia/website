@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Blurbs on isadora</title>
+		<link>/tags/blurbs/</link>
+		<description>Recent content in Blurbs on isadora</description>
+		<generator>Hugo</generator>
+		<language>en</language>
+		
+		
+		
+			<copyright>🍌 2025</copyright>
+		
+		
+			<lastBuildDate>Tue, 16 Apr 2024 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="/tags/blurbs/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>rambles</title>
+				<link>/articles/</link>
+				<pubDate>Tue, 16 Apr 2024 00:00:00 +0000</pubDate>
+				<guid>/articles/</guid>
+				<description>&lt;h2 id=&#34;i-got-a-few-patents-over-the-years-while-working-at-microsoft&#34;&gt;I got a few patents over the years while working at Microsoft&amp;hellip;&lt;/h2&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://patents.justia.com/patent/11392482&#34;&gt;Data breakpoints on certain kinds of functions&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://patents.justia.com/patent/11573787&#34;&gt;Hot reloading a running application with an unsaved source code change&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://patents.justia.com/patent/20230080221&#34;&gt;Source code editing combining edit and continue with hot reload&lt;/a&gt;&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;h2 id=&#34;some-other-technical-stuff&#34;&gt;Some other technical stuff!&lt;/h2&gt;</description>
+			</item>
+	</channel>
+</rss>

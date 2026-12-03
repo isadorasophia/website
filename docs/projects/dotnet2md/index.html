@@ -1,0 +1,160 @@
+<link rel="icon" href="//images/favicon/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/favicon/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/images/favicon/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/images/favicon/favicon-16x16.png">
+<link rel="manifest" href="/images/favicon/site.webmanifest">
+
+<!DOCTYPE html>
+<html lang="en">
+
+    <head><title>dotnet2md &ndash; isadora</title>
+<meta name="description" content="![](/images/html/me.png)">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8"/>
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.2/css/all.min.css" integrity="sha512-1sCRPdkRXhBV2PBLUdRb4tMg1w2YPf37qatUFeS7zlBy7jJI8Lf4VHwWfZZfpXtYSLy85pkm9GaYVYMfw5BC1A==" crossorigin="anonymous" />
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.1/css/academicons.min.css" integrity="sha512-b1ASx0WHgVFL5ZQhTgiPWX+68KjS38Jk87jg7pe+qC7q9YkEtFq0z7xCglv7qGIs/68d3mAp+StfC8WKC5SSAg==" crossorigin="anonymous" />
+
+
+<link rel="stylesheet" href="/css/palettes/bubblegum.css">
+<link rel="stylesheet" href="/css/risotto.css">
+<link rel="stylesheet" href="/css/custom.css">
+</head>
+
+    <body>
+        <div class="page">
+
+            <header class="page__header"><link rel="stylesheet" href="/css/syntax.css">
+<h1 class="page__logo"><a href="/" class="page__logo-inner">isadora</a></h1>
+<nav class="page__nav main-nav">
+    <ul>
+    
+    
+    <li class="main-nav__item"><a class="nav-main-item" href="/about/" title="">About</a></li>
+    
+    <li class="main-nav__item"><a class="nav-main-item" href="/arts/" title="arts">arts</a></li>
+    
+    <li class="main-nav__item"><a class="nav-main-item active" href="/projects/" title="projects">projects</a></li>
+    
+    <li class="main-nav__item"><a class="nav-main-item" href="/articles/" title="rambles">rambles</a></li>
+    
+    <li class="main-nav__item"><a class="nav-main-item" href="/post/" title="talks">talks</a></li>
+    
+    </ul>
+</nav>
+
+</header>
+
+            <section class="page__body">
+    <header class="content__header">
+        <h1>dotnet2md</h1>
+    </header>
+    <div class="content__body">
+        <p>A tool that converts .NET metadata and XML documentation to markdown files.</p>
+<p>I was very inspired by <a href="https://rust-lang.github.io/mdBook/">mdBook</a> and wanted something similar to generate documentation to the game engine I am working on. I was aware that C# can generate <a href="https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/xmldoc/">XML files from documentation comments</a>, so I thought about leveraging both of these.</p>
+<p>Of course, I went from a straighforward XML to markdown generator to a tool that extracts metadata information of all public types exposed by a target assembly. You can find the <a href="https://github.com/isadorasophia/dotnet2md">source code here</a> or even try it out.</p>
+<p><img src="/images/projects/murder_demo.png" alt="">
+<em>Deploying mdBook after generating the markdown files.</em></p>
+<p>The general structure of the files is:</p>
+<pre tabindex="0"><code>└── src
+    └── pre_SUMMARY.md
+    ├── summary.md
+    └── &lt;AssemblyName&gt;
+        ├── &lt;ClassName&gt;.md
+        └── &lt;NamespaceName&gt;
+            └── &lt;ClassWithinNamespaceName&gt;.md
+</code></pre><p>I did a lot of things that I am particularly proud here:</p>
+<ul>
+<li>&ldquo;Decompile&rdquo; the members signature to display code in the documentation.</li>
+<li>Link to an external documentation source. So far, I support MonoGame and Microsoft documentation websites.</li>
+<li>Link to other members within the same assembly at the documentation.</li>
+<li>Automatically generate files for mdBook.</li>
+<li>Enabled GitHub Actions to automatically generate release binaries.</li>
+</ul>
+<p>Anyway! I can&rsquo;t wait to actually release the engine and its documentation powered by this tool.</p>
+    </div>
+    <footer class="content__footer"></footer>
+
+            </section>
+
+            <section class="page__aside">
+                <div class="aside__about">
+<div class="aside__about">
+    
+<h1 class="about__title"></h1>
+<p class="about__description"><img src="/images/html/me.png" alt=""></p>
+</div>
+
+
+<ul class="aside__social-links">
+    
+    <li>
+        <div class="social_icon_container">
+            <a href="https://mastodon.gamedev.place/@isadora" rel="me" aria-label="mastodon" title="mastodon"><img src="/images/html/mastodon.png" class="social_icon"><img src="/images/html/hovered.png" class="social_icon_hovered"></a>&nbsp;
+        </div>
+    </li>
+    
+    <li>
+        <div class="social_icon_container">
+            <a href="https://bsky.app/profile/isadora.codes" rel="me" aria-label="bsky" title="bsky"><img src="/images/html/bsky.png" class="social_icon"><img src="/images/html/hovered.png" class="social_icon_hovered"></a>&nbsp;
+        </div>
+    </li>
+    
+    <li>
+        <div class="social_icon_container">
+            <a href="mailto:isadorasophiagr@gmail.com" rel="me" aria-label="email" title="email"><img src="/images/html/email.png" class="social_icon"><img src="/images/html/hovered.png" class="social_icon_hovered"></a>&nbsp;
+        </div>
+    </li>
+    
+    <li>
+        <div class="social_icon_container">
+            <a href="https://github.com/isadorasophia" rel="me" aria-label="github" title="github"><img src="/images/html/github.png" class="social_icon"><img src="/images/html/hovered.png" class="social_icon_hovered"></a>&nbsp;
+        </div>
+    </li>
+    
+</ul>
+</div>
+                <hr>
+                <div class="aside__content">
+    <p>Tool that converts .NET metadata and XML documentation to markdown files.</p>
+    
+        <p>
+            By Isadora, 
+            2022-09-29
+        </p>
+    
+
+                </div>
+            </section>
+
+            <footer class="page__footer"><p>
+    
+    
+    
+    
+    
+      
+    
+      
+    
+      
+    
+      
+    
+      
+    
+</p>
+<br /><br />
+<p class="copyright">🍌 2025</p>
+<p class="advertisement">powered by <a href="https://gohugo.io/">hugo</a> and <a href="https://github.com/joeroe/risotto">risotto</a>.</p>
+</footer>
+
+        </div>
+    </body>
+
+</html>

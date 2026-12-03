@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Csharp on isadora</title>
+		<link>/tags/csharp/</link>
+		<description>Recent content in Csharp on isadora</description>
+		<generator>Hugo</generator>
+		<language>en</language>
+		
+		
+		
+			<copyright>🍌 2025</copyright>
+		
+		
+			<lastBuildDate>Tue, 16 Apr 2024 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="/tags/csharp/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Adventures serializing absolutely everything in C#</title>
+				<link>/articles/serialization/</link>
+				<pubDate>Tue, 16 Apr 2024 00:00:00 +0000</pubDate>
+				<guid>/articles/serialization/</guid>
+				<description>&lt;p&gt;Welcome to my fantastic journey porting &lt;a href=&#34;https://github.com/JamesNK/Newtonsoft.Json&#34;&gt;Newtonsoft.Json&lt;/a&gt; (a very cool and dead library) to System.Text.Json (C# now built-in serialization).&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Guest on .NET Desktop Community Standup</title>
+				<link>/post/net-standup/</link>
+				<pubDate>Thu, 24 Jun 2021 00:00:00 +0000</pubDate>
+				<guid>/post/net-standup/</guid>
+				<description>&lt;p&gt;Guest of the .NET Desktop Community Standup on hot reload.&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

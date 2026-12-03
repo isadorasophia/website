@@ -1,6 +1,4 @@
-baseURL = "https://isadorasophia.com/"
-relativeURLS = true
-canonifyurls = true
+baseURL = "http://isadorasophia.com/"
 title = "isadora"
 theme = "risotto"
 copyright = "🍌 2025"

@@ -2,7 +2,7 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 	<channel>
 		<title>Blurbs on isadora</title>
-		<link>http://localhost:1313/tags/blurbs/</link>
+		<link>http://isadorasophia.com/tags/blurbs/</link>
 		<description>Recent content in Blurbs on isadora</description>
 		<generator>Hugo</generator>
 		<language>en</language>
@@ -14,12 +14,12 @@
 		
 			<lastBuildDate>Tue, 16 Apr 2024 00:00:00 +0000</lastBuildDate>
 		
-			<atom:link href="http://localhost:1313/tags/blurbs/index.xml" rel="self" type="application/rss+xml" />
+			<atom:link href="http://isadorasophia.com/tags/blurbs/index.xml" rel="self" type="application/rss+xml" />
 			<item>
 				<title>rambles</title>
-				<link>http://localhost:1313/articles/</link>
+				<link>http://isadorasophia.com/articles/</link>
 				<pubDate>Tue, 16 Apr 2024 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/articles/</guid>
+				<guid>http://isadorasophia.com/articles/</guid>
 				<description>&lt;h2 id=&#34;i-got-a-few-patents-over-the-years-while-working-at-microsoft&#34;&gt;I got a few patents over the years while working at Microsoft&amp;hellip;&lt;/h2&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://patents.justia.com/patent/11392482&#34;&gt;Data breakpoints on certain kinds of functions&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://patents.justia.com/patent/11573787&#34;&gt;Hot reloading a running application with an unsaved source code change&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://patents.justia.com/patent/20230080221&#34;&gt;Source code editing combining edit and continue with hot reload&lt;/a&gt;&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;h2 id=&#34;some-other-technical-stuff&#34;&gt;Some other technical stuff!&lt;/h2&gt;</description>
 			</item>
 	</channel>

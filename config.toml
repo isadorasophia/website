@@ -1,4 +1,4 @@
-baseURL = "https://isadorasophia.github.io"
+baseURL = "https://isadorasophia.github.io/website"
 relativeURLS = true
 canonifyurls = true
 title = "isadora"

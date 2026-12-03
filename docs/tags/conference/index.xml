@@ -2,7 +2,7 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 	<channel>
 		<title>Conference on isadora</title>
-		<link>https://isadorasophia.github.io/tags/conference/</link>
+		<link>https://isadorasophia.github.io/website/tags/conference/</link>
 		<description>Recent content in Conference on isadora</description>
 		<generator>Hugo</generator>
 		<language>en</language>
@@ -14,12 +14,12 @@
 		
 			<lastBuildDate>Tue, 09 Nov 2021 00:00:00 +0000</lastBuildDate>
 		
-			<atom:link href="https://isadorasophia.github.io/tags/conference/index.xml" rel="self" type="application/rss+xml" />
+			<atom:link href="https://isadorasophia.github.io/website/tags/conference/index.xml" rel="self" type="application/rss+xml" />
 			<item>
 				<title>.NET Conf - Blazor Hot Reload in .NET 6</title>
-				<link>https://isadorasophia.github.io/post/blazor-hotreload/</link>
+				<link>https://isadorasophia.github.io/website/post/blazor-hotreload/</link>
 				<pubDate>Tue, 09 Nov 2021 00:00:00 +0000</pubDate>
-				<guid>https://isadorasophia.github.io/post/blazor-hotreload/</guid>
+				<guid>https://isadorasophia.github.io/website/post/blazor-hotreload/</guid>
 				<description>&lt;p&gt;Demo of hot reload in Visual Studio with a Blazor WebAssembly application on .NET 6.&lt;/p&gt;</description>
 			</item>
 	</channel>

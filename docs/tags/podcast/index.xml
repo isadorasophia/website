@@ -2,7 +2,7 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 	<channel>
 		<title>Podcast on isadora</title>
-		<link>https://isadorasophia.github.io/tags/podcast/</link>
+		<link>https://isadorasophia.github.io/website/tags/podcast/</link>
 		<description>Recent content in Podcast on isadora</description>
 		<generator>Hugo</generator>
 		<language>en</language>
@@ -14,12 +14,12 @@
 		
 			<lastBuildDate>Thu, 07 Apr 2022 00:00:00 +0000</lastBuildDate>
 		
-			<atom:link href="https://isadorasophia.github.io/tags/podcast/index.xml" rel="self" type="application/rss+xml" />
+			<atom:link href="https://isadorasophia.github.io/website/tags/podcast/index.xml" rel="self" type="application/rss+xml" />
 			<item>
 				<title>.NET Rocks! - Debugging Async Code</title>
-				<link>https://isadorasophia.github.io/post/net-rocks/</link>
+				<link>https://isadorasophia.github.io/website/post/net-rocks/</link>
 				<pubDate>Thu, 07 Apr 2022 00:00:00 +0000</pubDate>
-				<guid>https://isadorasophia.github.io/post/net-rocks/</guid>
+				<guid>https://isadorasophia.github.io/website/post/net-rocks/</guid>
 				<description>&lt;p&gt;Guest in the .NET Rocks! podcast about async debugging.&lt;/p&gt;</description>
 			</item>
 	</channel>

@@ -2,66 +2,66 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 	<channel>
 		<title>projects on isadora</title>
-		<link>http://localhost:1313/projects/</link>
+		<link>https://isadorasophia.com/projects/</link>
 		<description>Recent content in projects on isadora</description>
 		<generator>Hugo</generator>
 		<language>en</language>
 		
 		
 		
-			<copyright>🍌 2025</copyright>
+			<copyright>🍌 2026</copyright>
 		
 		
 			<lastBuildDate>Mon, 27 Jan 2025 00:00:00 +0000</lastBuildDate>
 		
-			<atom:link href="http://localhost:1313/projects/index.xml" rel="self" type="application/rss+xml" />
+			<atom:link href="https://isadorasophia.com/projects/index.xml" rel="self" type="application/rss+xml" />
 			<item>
 				<title>Neverway</title>
-				<link>http://localhost:1313/projects/neverway/</link>
+				<link>https://isadorasophia.com/projects/neverway/</link>
 				<pubDate>Mon, 27 Jan 2025 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/projects/neverway/</guid>
+				<guid>https://isadorasophia.com/projects/neverway/</guid>
 				<description>&lt;p&gt;Neverway is a nightmarish life sim RPG and &lt;a href=&#34;https://coldbloodinc.studio/&#34;&gt;Coldblood Inc.&lt;/a&gt;&amp;rsquo;s debut game.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Murder</title>
-				<link>http://localhost:1313/projects/murder/</link>
+				<link>https://isadorasophia.com/projects/murder/</link>
 				<pubDate>Fri, 07 Jul 2023 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/projects/murder/</guid>
+				<guid>https://isadorasophia.com/projects/murder/</guid>
 				<description>&lt;p&gt;Murder is a 2D pixel art ECS game engine.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Bang</title>
-				<link>http://localhost:1313/projects/bang/</link>
+				<link>https://isadorasophia.com/projects/bang/</link>
 				<pubDate>Mon, 03 Jul 2023 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/projects/bang/</guid>
+				<guid>https://isadorasophia.com/projects/bang/</guid>
 				<description>&lt;p&gt;Bang is a Entity Component System (ECS) framework implemented in C#.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Neo City Express</title>
-				<link>http://localhost:1313/projects/neocityexpress/</link>
+				<link>https://isadorasophia.com/projects/neocityexpress/</link>
 				<pubDate>Mon, 01 May 2023 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/projects/neocityexpress/</guid>
+				<guid>https://isadorasophia.com/projects/neocityexpress/</guid>
 				<description>&lt;p&gt;Neo City Express was my Ludum Dare 53 entry.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Gum</title>
-				<link>http://localhost:1313/projects/gum/</link>
+				<link>https://isadorasophia.com/projects/gum/</link>
 				<pubDate>Thu, 27 Apr 2023 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/projects/gum/</guid>
+				<guid>https://isadorasophia.com/projects/gum/</guid>
 				<description>&lt;p&gt;Gum is a narrative scripting language that integrates with Murder Engine.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>dotnet2md</title>
-				<link>http://localhost:1313/projects/dotnet2md/</link>
+				<link>https://isadorasophia.com/projects/dotnet2md/</link>
 				<pubDate>Thu, 29 Sep 2022 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/projects/dotnet2md/</guid>
+				<guid>https://isadorasophia.com/projects/dotnet2md/</guid>
 				<description>&lt;p&gt;A tool that converts .NET metadata and XML documentation to markdown files.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Your very own ringtone!</title>
-				<link>http://localhost:1313/projects/very-own-ringtone/</link>
+				<link>https://isadorasophia.com/projects/very-own-ringtone/</link>
 				<pubDate>Thu, 29 Sep 2022 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/projects/very-own-ringtone/</guid>
+				<guid>https://isadorasophia.com/projects/very-own-ringtone/</guid>
 				<description>&lt;p&gt;An extension to add sounds to Visual Studio.&lt;/p&gt;</description>
 			</item>
 	</channel>

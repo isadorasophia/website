@@ -1,13 +1,11 @@
 baseURL = "https://isadorasophia.com/"
 title = "isadora"
 theme = "risotto"
-copyright = "🍌 2025"
+copyright = "🍌 2026"
 paginate = 3
 languageCode = "en"
 DefaultContentLanguage = "en"
 enableInlineShortcodes = true
-# prevent build failures when using Hugo's Instagram shortcode due to deprecated Instagram API.
-# See https://github.com/gohugoio/hugo/issues/7228#issuecomment-714490456
 ignoreErrors = ["error-remote-getjson"]
 publishDir = "docs"
 

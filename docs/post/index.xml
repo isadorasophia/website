@@ -2,80 +2,80 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 	<channel>
 		<title>talks on isadora</title>
-		<link>http://localhost:1313/post/</link>
+		<link>https://isadorasophia.com/post/</link>
 		<description>Recent content in talks on isadora</description>
 		<generator>Hugo</generator>
 		<language>en</language>
 		
 		
 		
-			<copyright>🍌 2025</copyright>
+			<copyright>🍌 2026</copyright>
 		
 		
 			<lastBuildDate>Wed, 19 Mar 2025 00:00:00 +0000</lastBuildDate>
 		
-			<atom:link href="http://localhost:1313/post/index.xml" rel="self" type="application/rss+xml" />
+			<atom:link href="https://isadorasophia.com/post/index.xml" rel="self" type="application/rss+xml" />
 			<item>
 				<title>GDC - Making Delightful Tools for Sustainable Small-Team Development</title>
-				<link>http://localhost:1313/post/gdc-talk-tools/</link>
+				<link>https://isadorasophia.com/post/gdc-talk-tools/</link>
 				<pubDate>Wed, 19 Mar 2025 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/post/gdc-talk-tools/</guid>
+				<guid>https://isadorasophia.com/post/gdc-talk-tools/</guid>
 				<description>&lt;p&gt;My first time as a GDC speaker on ways you can build sustainable tools!&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Full Indie Summit - OOP is Overrated: Ways You Can Build Modular Code</title>
-				<link>http://localhost:1313/post/oop-overrated/</link>
+				<link>https://isadorasophia.com/post/oop-overrated/</link>
 				<pubDate>Fri, 13 Sep 2024 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/post/oop-overrated/</guid>
+				<guid>https://isadorasophia.com/post/oop-overrated/</guid>
 				<description>&lt;p&gt;A short talk on ways to build modular code, regardless of the language.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>BUS Game Devs - 9 Secrets for a Future-Proof Game Engine</title>
-				<link>http://localhost:1313/post/tips-future-proof-engine/</link>
+				<link>https://isadorasophia.com/post/tips-future-proof-engine/</link>
 				<pubDate>Wed, 21 Aug 2024 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/post/tips-future-proof-engine/</guid>
+				<guid>https://isadorasophia.com/post/tips-future-proof-engine/</guid>
 				<description>&lt;p&gt;Nine things that helped me while making &lt;a href=&#34;https://github.com/isadorasophia/murder&#34;&gt;Murder Engine&lt;/a&gt; and why tools are pretty cool.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Pure Virtual C&#43;&#43; - Debugger Showcase</title>
-				<link>http://localhost:1313/post/virtualcpp/</link>
+				<link>https://isadorasophia.com/post/virtualcpp/</link>
 				<pubDate>Thu, 01 Jun 2023 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/post/virtualcpp/</guid>
+				<guid>https://isadorasophia.com/post/virtualcpp/</guid>
 				<description>&lt;p&gt;I was invited to record a couple of demos for Microsoft Pure Virtual C++ conference.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>.NET Rocks! - Debugging Async Code</title>
-				<link>http://localhost:1313/post/net-rocks/</link>
+				<link>https://isadorasophia.com/post/net-rocks/</link>
 				<pubDate>Thu, 07 Apr 2022 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/post/net-rocks/</guid>
+				<guid>https://isadorasophia.com/post/net-rocks/</guid>
 				<description>&lt;p&gt;Guest in the .NET Rocks! podcast about async debugging.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>.NET Conf - Blazor Hot Reload in .NET 6</title>
-				<link>http://localhost:1313/post/blazor-hotreload/</link>
+				<link>https://isadorasophia.com/post/blazor-hotreload/</link>
 				<pubDate>Tue, 09 Nov 2021 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/post/blazor-hotreload/</guid>
+				<guid>https://isadorasophia.com/post/blazor-hotreload/</guid>
 				<description>&lt;p&gt;Demo of hot reload in Visual Studio with a Blazor WebAssembly application on .NET 6.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Guest on .NET Desktop Community Standup</title>
-				<link>http://localhost:1313/post/net-standup/</link>
+				<link>https://isadorasophia.com/post/net-standup/</link>
 				<pubDate>Thu, 24 Jun 2021 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/post/net-standup/</guid>
+				<guid>https://isadorasophia.com/post/net-standup/</guid>
 				<description>&lt;p&gt;Guest of the .NET Desktop Community Standup on hot reload.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Visual Studio Toolbox - Why is async hard to debug?</title>
-				<link>http://localhost:1313/post/async-debug/</link>
+				<link>https://isadorasophia.com/post/async-debug/</link>
 				<pubDate>Thu, 10 Jun 2021 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/post/async-debug/</guid>
+				<guid>https://isadorasophia.com/post/async-debug/</guid>
 				<description>&lt;p&gt;Series of videos explaining about async debugging in C#.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Debugging the debugger</title>
-				<link>http://localhost:1313/post/debugging-debugger/</link>
+				<link>https://isadorasophia.com/post/debugging-debugger/</link>
 				<pubDate>Thu, 14 Mar 2019 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/post/debugging-debugger/</guid>
+				<guid>https://isadorasophia.com/post/debugging-debugger/</guid>
 				<description>&lt;p&gt;A talk explaining how debuggers work and what to expect when debugging your application.&lt;/p&gt;</description>
 			</item>
 	</channel>

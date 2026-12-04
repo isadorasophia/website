@@ -2,108 +2,108 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 	<channel>
 		<title>Tags on isadora</title>
-		<link>http://localhost:1313/tags/</link>
+		<link>https://isadorasophia.com/tags/</link>
 		<description>Recent content in Tags on isadora</description>
 		<generator>Hugo</generator>
 		<language>en</language>
 		
 		
 		
-			<copyright>🍌 2025</copyright>
+			<copyright>🍌 2026</copyright>
 		
 		
 			<lastBuildDate>Wed, 19 Mar 2025 00:00:00 +0000</lastBuildDate>
 		
-			<atom:link href="http://localhost:1313/tags/index.xml" rel="self" type="application/rss+xml" />
+			<atom:link href="https://isadorasophia.com/tags/index.xml" rel="self" type="application/rss+xml" />
 			<item>
 				<title>Talk</title>
-				<link>http://localhost:1313/tags/talk/</link>
+				<link>https://isadorasophia.com/tags/talk/</link>
 				<pubDate>Wed, 19 Mar 2025 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/tags/talk/</guid>
+				<guid>https://isadorasophia.com/tags/talk/</guid>
 				<description></description>
 			</item>
 			<item>
 				<title>Talks</title>
-				<link>http://localhost:1313/tags/talks/</link>
+				<link>https://isadorasophia.com/tags/talks/</link>
 				<pubDate>Wed, 19 Mar 2025 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/tags/talks/</guid>
+				<guid>https://isadorasophia.com/tags/talks/</guid>
 				<description></description>
 			</item>
 			<item>
 				<title>Extension</title>
-				<link>http://localhost:1313/tags/extension/</link>
+				<link>https://isadorasophia.com/tags/extension/</link>
 				<pubDate>Mon, 27 Jan 2025 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/tags/extension/</guid>
+				<guid>https://isadorasophia.com/tags/extension/</guid>
 				<description></description>
 			</item>
 			<item>
 				<title>Projects</title>
-				<link>http://localhost:1313/tags/projects/</link>
+				<link>https://isadorasophia.com/tags/projects/</link>
 				<pubDate>Mon, 27 Jan 2025 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/tags/projects/</guid>
+				<guid>https://isadorasophia.com/tags/projects/</guid>
 				<description></description>
 			</item>
 			<item>
 				<title>Blurbs</title>
-				<link>http://localhost:1313/tags/blurbs/</link>
+				<link>https://isadorasophia.com/tags/blurbs/</link>
 				<pubDate>Tue, 16 Apr 2024 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/tags/blurbs/</guid>
+				<guid>https://isadorasophia.com/tags/blurbs/</guid>
 				<description></description>
 			</item>
 			<item>
 				<title>Csharp</title>
-				<link>http://localhost:1313/tags/csharp/</link>
+				<link>https://isadorasophia.com/tags/csharp/</link>
 				<pubDate>Tue, 16 Apr 2024 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/tags/csharp/</guid>
+				<guid>https://isadorasophia.com/tags/csharp/</guid>
 				<description></description>
 			</item>
 			<item>
 				<title>Serialization</title>
-				<link>http://localhost:1313/tags/serialization/</link>
+				<link>https://isadorasophia.com/tags/serialization/</link>
 				<pubDate>Tue, 16 Apr 2024 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/tags/serialization/</guid>
+				<guid>https://isadorasophia.com/tags/serialization/</guid>
 				<description></description>
 			</item>
 			<item>
 				<title>Art</title>
-				<link>http://localhost:1313/tags/art/</link>
+				<link>https://isadorasophia.com/tags/art/</link>
 				<pubDate>Mon, 24 Apr 2023 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/tags/art/</guid>
+				<guid>https://isadorasophia.com/tags/art/</guid>
 				<description></description>
 			</item>
 			<item>
 				<title>Arts</title>
-				<link>http://localhost:1313/tags/arts/</link>
+				<link>https://isadorasophia.com/tags/arts/</link>
 				<pubDate>Mon, 24 Apr 2023 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/tags/arts/</guid>
+				<guid>https://isadorasophia.com/tags/arts/</guid>
 				<description></description>
 			</item>
 			<item>
 				<title>Podcast</title>
-				<link>http://localhost:1313/tags/podcast/</link>
+				<link>https://isadorasophia.com/tags/podcast/</link>
 				<pubDate>Thu, 07 Apr 2022 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/tags/podcast/</guid>
+				<guid>https://isadorasophia.com/tags/podcast/</guid>
 				<description></description>
 			</item>
 			<item>
 				<title>Conference</title>
-				<link>http://localhost:1313/tags/conference/</link>
+				<link>https://isadorasophia.com/tags/conference/</link>
 				<pubDate>Tue, 09 Nov 2021 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/tags/conference/</guid>
+				<guid>https://isadorasophia.com/tags/conference/</guid>
 				<description></description>
 			</item>
 			<item>
 				<title>Series</title>
-				<link>http://localhost:1313/tags/series/</link>
+				<link>https://isadorasophia.com/tags/series/</link>
 				<pubDate>Thu, 10 Jun 2021 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/tags/series/</guid>
+				<guid>https://isadorasophia.com/tags/series/</guid>
 				<description></description>
 			</item>
 			<item>
 				<title>Youtube</title>
-				<link>http://localhost:1313/tags/youtube/</link>
+				<link>https://isadorasophia.com/tags/youtube/</link>
 				<pubDate>Thu, 10 Jun 2021 00:00:00 +0000</pubDate>
-				<guid>http://localhost:1313/tags/youtube/</guid>
+				<guid>https://isadorasophia.com/tags/youtube/</guid>
 				<description></description>
 			</item>
 	</channel>
